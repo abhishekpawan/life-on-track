@@ -74,6 +74,10 @@ Check: `git ls-files src app | xargs wc -l | sort -rn | head`.
 - **Migrations:** a numbered file in `supabase/migrations/`, applied with `npx supabase db query --linked -f <file>`
   (never `supabase db push`). Dry-run first inside a transaction that ends in an error. Regenerate
   `src/types/database.ts` after each one and update `docs/spec/data-model.md`.
+- **Auth and project settings live in `supabase/config.toml`** (Google provider included; its secret only ever as
+  `SUPABASE_AUTH_EXTERNAL_GOOGLE_SECRET` in the shell). `supabase config push` **applies at once, without asking**, and
+  pushes every section: keep the file equal to the live project (the defaults `supabase init` writes are NOT the live
+  values), and read its diff output as a record of what changed.
 - **Library rows are soft-deleted** (`deleted_at`); clients have no DELETE on them. Reads filter `deleted_at is null` except
   where history must show removed items.
 - **`anon` gets nothing; GraphQL stays off.** New functions: parameters only, `set search_path = ''`, revoke from `public`

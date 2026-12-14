@@ -69,7 +69,7 @@ Also set in `app.config.js` for Android: `allowBackup: false` (no copy of app da
 
 Sign-in uses a Google **Web** client ID to get an ID token, which Supabase verifies (`signInWithIdToken`).
 
-1. **Google Cloud project: TBD** (Google Auth Platform, Clients). Create a **Web application** client. Its client ID goes in two places: `EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID` in `.env` (rebuild), and Supabase Auth, Providers, Google (client ID and secret). Add `https://<project-ref>.supabase.co/auth/v1/callback` to that client's authorised redirect URIs. Only the Web client ID and secret go into Supabase.
+1. **Google Cloud project: "Life On Track" (`life-on-track-498817`) in the Novarex Studios Google account** (Google Auth Platform, Clients). The consent screen is External, in **Testing**: only listed test users can sign in (currently the owner's account). Web client "Life on Track 2026 - Web (Supabase)": its client ID is `EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID` in `.env` (rebuild after a change) and `client_id` under `[auth.external.google]` in `supabase/config.toml`; its secret goes to Supabase only through `SUPABASE_AUTH_EXTERNAL_GOOGLE_SECRET=... supabase config push` (never in a file). Its redirect URI is `https://exuaaicsclftithfjubz.supabase.co/auth/v1/callback`. Android client "Life on Track 2026 - Android upload key": package `com.novarex.lifeontrack` + the upload key's SHA-1 below. The project also holds clients named for the old, unrelated app; they are unused and can be deleted.
 2. **One Android OAuth client per signing key**, all with package `com.novarex.lifeontrack` (a client holds one package and one SHA-1). Without the right one, Google answers "developer error" or the picker fails.
 
    | Key | SHA-1 |
