@@ -19,6 +19,10 @@ One section per version installed on the phone, newest first.
 - **Sign in with Google.** The app opens straight into your last session, also offline.
 - **Three tabs:** Today, Week and Library. They are empty for now; planning arrives with M1.
 - **Profile** (the avatar button on Today): your account, Sign out, and the app version. Back closes it; on Today, Back twice exits.
+- **Library (M1):** food items (serving, calories and protein optional, favourites) and meals made of food items with servings, "good for" slots and a live calorie and protein total. Search, favourites first, soft delete that keeps removed items in past plans.
+- **Week (M1):** plan each day's enabled meal slots with meals, food items or a note; change servings or remove an entry; copy a day to other days, copy last week (fill empty slots or replace), save and apply week templates, clear a day or the week.
+- **Today (M1):** one tap ticks a slot as eaten as planned; long press for swapped (pick what you had instead) or skipped; log extras; plan an empty slot in place; a day-balance yin-yang ring and a calorie and protein line.
+- **Meal slots in Profile (M1):** switch Breakfast, Lunch, Snacks and Dinner on or off (Lunch and Dinner by default) and set their times.
 - **Sheets cover the tab bar.** A bottom sheet (and the editors that come with M1) now slides over the tab bar instead of stopping above it.
 - **Yin-yang icon, start screen and loader.** The app follows the phone's light or dark setting.
 

@@ -1,20 +1,150 @@
-import React from 'react';
-import { View } from 'react-native';
+import React, { useState } from 'react';
+import { RefreshControl, ScrollView, Text, View } from 'react-native';
+import { useQueryClient } from '@tanstack/react-query';
 import { ScreenHeader } from '../nav/ScreenHeader';
 import { ProfileButton } from '../nav/ProfileButton';
-import { EmptyState } from '../ui/EmptyState';
 import { useTabBarInset } from '../nav/tabBarInset';
+import { Plus } from '../ui/icons';
+import { SpringPressable } from '../ui/SpringPressable';
+import { FoodPicker } from '../picker/FoodPicker';
+import { CheckSheet } from '../today/CheckSheet';
+import { DayBalance } from '../today/DayBalance';
+import { NutritionLine } from '../today/NutritionLine';
+import { SlotCard } from '../today/SlotCard';
+import { SlotChoiceSheet } from '../today/SlotChoiceSheet';
+import { SlotPlaceholder } from '../today/SlotPlaceholder';
+import { useTodayData, type SlotData } from '../today/useTodayData';
+import { useCheckHint } from '../today/useCheckHint';
+import { useTodayFlow } from '../today/useTodayFlow';
+import { useCheckActions, usePlanActions } from '../../hooks/data';
 import { useToday } from '../../hooks/useToday';
-import { formatDayLong } from '../../utils/date';
+import { useTheme } from '../../hooks/useTheme';
+import { SCREEN_PADDING_HORIZONTAL } from '../../constants/tokens';
+import { SLOT_LABEL, type CheckStatus, type FoodChoice, type FoodSlot } from '../../types/domain';
+import { currentSlot, formatDayShort, formatDayLong } from '../../utils/date';
 
-/** Today: the day's slots to tick off (M1). Until then, an empty state. The profile button opens Profile. */
+const REFRESH_ROOTS = ['settings', 'food-items', 'meals', 'plan', 'checks'] as const;
+
+/** Today: the day's meal slots to tick off, with the day's balance on top. The profile button opens Profile. */
 export default function TodayView({ onProfilePress }: { onProfilePress: () => void }) {
     const today = useToday();
     const tabBarInset = useTabBarInset();
+    const { ink, gray, isDarkMode } = useTheme();
+    const queryClient = useQueryClient();
+    const data = useTodayData(today);
+    const flow = useTodayFlow();
+    const checks = useCheckActions();
+    const plan = usePlanActions();
+    const checkHint = useCheckHint();
+    const [refreshing, setRefreshing] = useState(false);
+    const hintAt = data.slots.findIndex((s) => s.planned.length > 0 && !s.check);
+
+    const refresh = async () => {
+        setRefreshing(true);
+        try {
+            await Promise.all(REFRESH_ROOTS.map((root) => queryClient.invalidateQueries({ queryKey: [root] })));
+        } finally {
+            setRefreshing(false);
+        }
+    };
+
+    const slotData = data.slots.find((s) => s.slot === flow.slot);
+    const times = Object.fromEntries(data.slots.map((s) => [s.slot, s.time ?? ''])) as Partial<Record<FoodSlot, string>>;
+    const nextSlot = data.slots.find((s) => !s.check)?.slot ?? null;
+
+    // One tap on an unchecked slot with a plan ticks it as planned at once; anything else opens the choices.
+    const tapCheck = (s: SlotData) => {
+        if (s.check || s.planned.length === 0) {
+            flow.openCheck(s.slot);
+            return;
+        }
+        checkHint.dismiss();
+        void checks.set(today, s.slot, 'as_planned');
+    };
+
+    const choose = (choice: CheckStatus | 'clear') => {
+        checkHint.dismiss();
+        if (choice === 'swapped') {
+            flow.startPick(flow.slot, 'swap');
+            return;
+        }
+        flow.close();
+        void checks.set(today, flow.slot, choice === 'clear' ? null : choice);
+    };
+
+    const pick = (choice: FoodChoice) => {
+        flow.close();
+        if (flow.mode === 'swap') void checks.set(today, flow.slot, 'swapped', [choice]);
+        else if (flow.mode === 'plan') void plan.add(today, flow.slot, choice);
+        else void checks.addExtra(today, flow.slot, choice);
+    };
+
+    const pickTitle =
+        flow.mode === 'swap' ? 'What did you have instead?' : flow.mode === 'plan' ? `${SLOT_LABEL[flow.slot]} · ${formatDayShort(today)}` : 'What did you have?';
+
     return (
-        <View className="flex-1 bg-gray-50 dark:bg-gray-950" style={{ paddingBottom: tabBarInset }}>
+        <View className="flex-1 bg-gray-50 dark:bg-gray-950">
             <ScreenHeader title="Today" subtitle={formatDayLong(today)} right={<ProfileButton onPress={onProfilePress} />} />
-            <EmptyState title="Nothing planned today" text="Plan meals and workouts in Week." />
+            <ScrollView
+                className="flex-1"
+                contentContainerStyle={{ paddingHorizontal: SCREEN_PADDING_HORIZONTAL, paddingTop: 4, paddingBottom: tabBarInset + 16 }}
+                showsVerticalScrollIndicator={false}
+                refreshControl={
+                    <RefreshControl refreshing={refreshing} onRefresh={refresh} colors={[ink]} tintColor={ink} progressBackgroundColor={isDarkMode ? gray[800] : gray[50]} />
+                }
+            >
+                {data.loading ? (
+                    <>
+                        <SlotPlaceholder />
+                        <SlotPlaceholder />
+                        <SlotPlaceholder />
+                    </>
+                ) : (
+                    <>
+                        <DayBalance done={data.doneCount} total={data.slots.length} nothingYet={data.nothingYet} nextSlot={nextSlot} />
+                        {data.slots.map((s, index) => (
+                            <React.Fragment key={s.slot}>
+                                <SlotCard
+                                    data={s}
+                                    foods={data.foods}
+                                    meals={data.meals}
+                                    onCheck={() => tapCheck(s)}
+                                    onCheckLong={() => flow.openCheck(s.slot)}
+                                    onPlan={() => flow.startPick(s.slot, 'plan')}
+                                    onLog={() => flow.startPick(s.slot, 'extra')}
+                                    onRemoveExtra={(id) => void checks.removeExtra(id)}
+                                />
+                                {checkHint.show && index === hintAt ? (
+                                    <Text className="text-xs text-gray-500 dark:text-gray-400 text-center px-6 -mt-1 mb-3">
+                                        Tap the circle when you've eaten. Long press for swapped or skipped.
+                                    </Text>
+                                ) : null}
+                            </React.Fragment>
+                        ))}
+                        <NutritionLine nutrition={data.nutrition} />
+                        <SpringPressable
+                            delayMs={0}
+                            onPress={() => data.settings && flow.openSlotChoice(currentSlot(data.settings, new Date()))}
+                            className="flex-row items-center justify-center self-center rounded-full border border-gray-300 dark:border-gray-700 px-5 py-3 mt-3"
+                        >
+                            <Plus size={18} color={ink} />
+                            <Text className="text-base font-semibold text-gray-900 dark:text-white ml-2">Add something I ate</Text>
+                        </SpringPressable>
+                    </>
+                )}
+            </ScrollView>
+
+            <CheckSheet visible={flow.sheet === 'check'} slot={flow.slot} status={slotData?.check?.status} hasPlan={(slotData?.planned.length ?? 0) > 0} onChoose={choose} onClose={flow.close} />
+            <SlotChoiceSheet
+                visible={flow.sheet === 'slot'}
+                slots={data.slots.map((s) => s.slot)}
+                times={times}
+                selected={flow.slot}
+                onSelect={flow.setSlot}
+                onContinue={flow.continueFromSlotChoice}
+                onClose={flow.close}
+            />
+            <FoodPicker visible={flow.sheet === 'pick'} title={pickTitle} slot={flow.slot} allowNote onPick={pick} onClose={flow.close} />
         </View>
     );
 }

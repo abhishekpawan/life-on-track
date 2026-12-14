@@ -3,6 +3,7 @@ import { Alert, Text, View } from 'react-native';
 import { LogOut } from '../ui/icons';
 import { Avatar } from '../ui/Avatar';
 import { SettingsPage } from '../ui/SettingsPage';
+import { MealSlotsSection } from '../profile/MealSlotsSection';
 import { SettingsGroup, SettingsRow, SettingsSectionLabel } from '../ui/SettingsRows';
 import { useAuth } from '../../hooks/useAuth';
 import { useBusy } from '../../hooks/useBusy';
@@ -50,6 +51,8 @@ export default function ProfileView({ onBack }: { onBack: () => void }) {
                     {email ? <Text className="text-sm text-gray-500 dark:text-gray-400 mt-0.5" numberOfLines={1}>{email}</Text> : null}
                 </View>
             </View>
+
+            <MealSlotsSection />
 
             <SettingsSectionLabel>Account</SettingsSectionLabel>
             <SettingsGroup>

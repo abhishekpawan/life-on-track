@@ -1,16 +1,124 @@
-import React from 'react';
-import { View } from 'react-native';
-import { ScreenHeader } from '../nav/ScreenHeader';
-import { EmptyState } from '../ui/EmptyState';
+import React, { useRef, useState } from 'react';
+import { ScrollView, Text, View } from 'react-native';
+import { FoodPicker } from '../picker/FoodPicker';
+import { DayCard } from '../week/DayCard';
+import { DayCardSkeleton } from '../week/DayCardSkeleton';
+import { DayMenuSheet } from '../week/DayMenuSheet';
+import { EntrySheet } from '../week/EntrySheet';
+import { ResultToast, type Toast } from '../week/ResultToast';
+import { useSheetTarget } from '../week/useSheetTarget';
+import { WeekHeader } from '../week/WeekHeader';
+import { WeekMenuSheet } from '../week/WeekMenuSheet';
 import { useTabBarInset } from '../nav/tabBarInset';
+import { useFoodItems, useMeals, usePlanActions, useSettings, useWeekPlan } from '../../hooks/data';
+import { useToday } from '../../hooks/useToday';
+import { SCREEN_PADDING_HORIZONTAL } from '../../constants/tokens';
+import { addDays, formatDayShort, isPast, mondayOf, weekDays } from '../../utils/date';
+import { entryTitle } from '../../utils/entries';
+import { SLOT_LABEL, type Day, type FoodChoice, type FoodSlot, type PlanEntry } from '../../types/domain';
 
-/** Week: the planner, a card per day (M1). Until then, an empty state. */
+/** Week: the planner. A card per day with a row per enabled slot; add with +, tap a chip to change it, ⋯ menus to copy and clear. */
 export default function WeekView() {
     const tabBarInset = useTabBarInset();
+    const today = useToday();
+    // Weeks away from the current one (not a date), so the view follows the calendar when midnight passes.
+    const [offset, setOffset] = useState(0);
+    const monday = addDays(mondayOf(today), offset * 7);
+    const scroll = useRef<React.ComponentRef<typeof ScrollView>>(null);
+
+    const settings = useSettings();
+    const plan = useWeekPlan(monday);
+    const foods = useFoodItems();
+    const meals = useMeals();
+    const actions = usePlanActions();
+
+    const picker = useSheetTarget<{ day: Day; slot: FoodSlot }>();
+    const entrySheet = useSheetTarget<PlanEntry>();
+    const dayMenu = useSheetTarget<Day>();
+    const [weekMenuOpen, setWeekMenuOpen] = useState(false);
+    const [toast, setToast] = useState<Toast | null>(null);
+
+    const goToWeek = (next: number) => {
+        setOffset(next);
+        scroll.current?.scrollTo({ y: 0, animated: false });
+    };
+    const showResult = (text: string) => setToast({ id: Date.now(), text });
+    const pick = (choice: FoodChoice) => {
+        const target = picker.target;
+        picker.hide();
+        if (target) void actions.add(target.day, target.slot, choice);
+    };
+
+    const slots = settings.enabledSlots;
+    const loading = settings.isLoading || plan.isLoading;
+    const pickTarget = picker.target;
+    const entry = entrySheet.target;
+
     return (
-        <View className="flex-1 bg-gray-50 dark:bg-gray-950" style={{ paddingBottom: tabBarInset }}>
-            <ScreenHeader title="Week" />
-            <EmptyState title="Your week is empty" text="Meals and workouts you plan show up here." />
+        <View className="flex-1 bg-gray-50 dark:bg-gray-950">
+            <WeekHeader
+                monday={monday}
+                isCurrentWeek={offset === 0}
+                onPrev={() => goToWeek(offset - 1)}
+                onNext={() => goToWeek(offset + 1)}
+                onToday={() => goToWeek(0)}
+                onMenu={() => setWeekMenuOpen(true)}
+            />
+            <ScrollView
+                ref={scroll}
+                contentContainerStyle={{ paddingHorizontal: SCREEN_PADDING_HORIZONTAL, paddingTop: 4, paddingBottom: tabBarInset + 16, gap: 12 }}
+                showsVerticalScrollIndicator={false}
+            >
+                {!loading && plan.entries.length === 0 ? (
+                    <Text className="text-sm text-gray-500 dark:text-gray-400 text-center px-6 pb-1">Tap + to plan a meal, or copy last week.</Text>
+                ) : null}
+                {weekDays(monday).map((day) =>
+                    loading ? (
+                        <DayCardSkeleton key={day} rows={slots.length || 2} />
+                    ) : (
+                        <DayCard
+                            key={day}
+                            day={day}
+                            isToday={day === today}
+                            isPast={isPast(day, today)}
+                            slots={slots}
+                            entries={plan.entries.filter((e) => e.day === day)}
+                            foods={foods.byId}
+                            meals={meals.byId}
+                            onAdd={(d, slot) => picker.show({ day: d, slot })}
+                            onEntry={entrySheet.show}
+                            onMenu={dayMenu.show}
+                        />
+                    )
+                )}
+            </ScrollView>
+
+            <ResultToast toast={toast} bottom={tabBarInset + 12} />
+
+            <FoodPicker
+                visible={picker.open}
+                title={pickTarget ? `${SLOT_LABEL[pickTarget.slot]} · ${formatDayShort(pickTarget.day)}` : ''}
+                slot={pickTarget?.slot ?? null}
+                allowNote
+                onPick={pick}
+                onClose={picker.hide}
+            />
+            <EntrySheet
+                visible={entrySheet.open}
+                entry={entry}
+                title={entry ? entryTitle(entry, foods.byId, meals.byId) : ''}
+                subtitle={entry ? `${entry.slot === 'workout' ? 'Workout' : SLOT_LABEL[entry.slot]} · ${formatDayShort(entry.day)}` : ''}
+                onClose={entrySheet.hide}
+            />
+            <DayMenuSheet
+                visible={dayMenu.open}
+                day={dayMenu.target}
+                monday={monday}
+                entryCount={plan.entries.filter((e) => e.day === dayMenu.target).length}
+                onClose={dayMenu.hide}
+                onResult={showResult}
+            />
+            <WeekMenuSheet visible={weekMenuOpen} monday={monday} entryCount={plan.entries.length} onClose={() => setWeekMenuOpen(false)} onResult={showResult} />
         </View>
     );
 }
