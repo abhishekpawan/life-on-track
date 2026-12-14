@@ -7,3 +7,7 @@ export { useWeekPlan, useTemplates } from './usePlan';
 export { usePlanActions } from './usePlanActions';
 export { useWeekChecks } from './useChecks';
 export { useCheckActions } from './useCheckActions';
+export { useExercises, useExerciseActions } from './useExercises';
+export { useWorkouts, useWorkoutActions } from './useWorkouts';
+export { useWeekSessions, useLastNumbers } from './useSessions';
+export { useSessionActions } from './useSessionActions';

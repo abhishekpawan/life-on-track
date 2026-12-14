@@ -61,8 +61,15 @@ One row in `public.app_logs`. No client can read or write the table; the app wri
 | Library | `food.remove.failed` | error | Removing a food item failed. `useFoodActions` |
 | Library | `meal.save.failed` | error | `op` `create`, `edit` or `favourite`. `useMealActions` |
 | Library | `meal.remove.failed` | error | Removing a meal failed. `useMealActions` |
-| Plan | `plan.save.failed` | error | `op` `add`, `servings`, `remove`, `copy_day`, `copy_week`, `clear`, `template_save`, `template_apply`, `template_delete`. `usePlanActions` |
+| Library | `exercise.save.failed` | error | `op` `create`, `edit` or `favourite`. `useExerciseActions` |
+| Library | `exercise.remove.failed` | error | Removing an exercise failed. `useExerciseActions` |
+| Library | `workout.save.failed` | error | `op` `create`, `edit` or `favourite`. `useWorkoutActions` |
+| Library | `workout.remove.failed` | error | Removing a workout failed. `useWorkoutActions` |
+| Plan | `plan.save.failed` | error | `op` `add`, `servings`, `remove`, `copy_day`, `copy_week`, `clear`, `template_save`, `template_apply`, `template_delete`; `slot` `workout` when adding to the workout row. `usePlanActions` |
 | Checks | `check.save.failed` | error | `op` `set`, `clear`, `extra_add`, `extra_remove`. `useCheckActions` |
+| Sessions | `session.save.failed` | error | Checking off or logging a workout failed; `op` = how it was saved: `one_tap`, `sheet`, `session`, `activity`. `useSessionActions` |
+| Sessions | `session.remove.failed` | error | Clearing a check-off or removing an activity failed; `op` `check` or `activity`. `useSessionActions` |
+| Sessions | `session.draft.failed` | warn | The in-progress workout draft on the phone could not be read, written or cleared (`op` `read`, `write`, `clear`); the session carries on without it. Session screen (`src/components/session/`) |
 | Other | `analytics.start.failed` | warn | the caught error (PostHog could not start; nothing is logged when there is no key, which is the normal state) |
 
 ### Database, `source = db`

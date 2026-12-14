@@ -1,6 +1,6 @@
 import { KCAL, PROTEIN_G } from '../../constants/limits';
 import type { FoodItem, FoodItemInput } from '../../types/domain';
-import { parseNumber } from './parseNumber';
+import { parseNumber } from '../../utils/parseNumber';
 
 /** What the food editor's fields hold while typing: text for everything, so a half-typed number is never lost. */
 export type FoodDraft = { name: string; serving: string; kcal: string; protein: string; notes: string; favourite: boolean };

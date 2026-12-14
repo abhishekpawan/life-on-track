@@ -5,7 +5,7 @@ import { Bookmark, CalendarPlus, LayoutTemplate, Trash2 } from '../ui/icons';
 import { ConfirmStep, MenuRow, ModeButtons, StepBack } from './SheetParts';
 import { ApplyTemplateStep, SaveTemplateStep, TemplateListStep } from './TemplateSteps';
 import { copiedMessage, removedMessage } from './resultMessage';
-import { useKeyboardHeight } from '../plan/useKeyboardHeight';
+import { useKeyboardHeight } from '../../hooks/useKeyboardHeight';
 import { useSheetBack } from '../plan/useSheetBack';
 import { usePlanActions, useTemplates } from '../../hooks/data';
 import { addDays, formatWeekRange } from '../../utils/date';

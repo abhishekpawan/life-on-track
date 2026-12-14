@@ -29,7 +29,7 @@
 | `food_item_removed` | A food item was removed (soft delete) | none |
 | `meal_saved` | A meal was created or edited | `op` (`create` or `edit`), `items` (food items in it), `from` (`library` or `picker`) |
 | `meal_removed` | A meal was removed (soft delete) | none |
-| `favourite_changed` | The star of a food item or a meal was switched | `type` (`food` or `meal`), `on` |
+| `favourite_changed` | The star of a food item, meal, exercise or workout was switched | `type` (`food`, `meal`, `exercise` or `workout`), `on` |
 | `plan_entry_added` | An entry was added to a day's slot in the plan | `kind` (`meal`, `food` or `note`), `slot` (`breakfast`, `lunch`, `snacks` or `dinner`) |
 | `plan_entry_removed` | A planned entry was removed | `slot` (`breakfast`, `lunch`, `snacks` or `dinner`) |
 | `day_copied` | A day was copied onto other days | `days` (target days), `mode` (`fill` or `replace`) |
@@ -40,6 +40,16 @@
 | `template_deleted` | A template was deleted | none |
 | `slot_checked` | A food slot was checked, changed or cleared on Today (or a past day) | `slot` (`breakfast`, `lunch`, `snacks` or `dinner`), `status` (`as_planned`, `swapped`, `skipped` or `cleared`), `when` (`today` or `past`) |
 | `extra_added` | Something eaten that was not planned was logged | `kind` (`meal`, `food` or `note`), `slot` (`breakfast`, `lunch`, `snacks` or `dinner`) |
+| `exercise_saved` | An exercise was created or edited | `op` (`create` or `edit`), `measure` (`reps`, `reps_weight`, `time` or `distance`), `from` (`library` or `picker`) |
+| `exercise_removed` | An exercise was removed (soft delete) | none |
+| `workout_saved` | A workout was created or edited | `op` (`create` or `edit`), `exercises` (exercises in it), `from` (`library` or `picker`) |
+| `workout_removed` | A workout was removed (soft delete) | none |
+| `workout_planned` | A workout or a note was added to the workout row of a day | `kind` (`workout` or `note`) |
+| `workout_unplanned` | An entry of the workout row was removed from the plan | none |
+| `workout_checked` | A planned workout was checked off (done, partly or skipped) | `status` (`done`, `partial` or `skipped`), `how` (`one_tap`, `sheet` or `session`), `sets` (sets saved) |
+| `workout_cleared` | The check-off of a planned workout was cleared | none |
+| `activity_logged` | Something done without a plan was logged on Today | `kind` (`workout` or `exercise`), `has_duration` (a duration was entered) |
+| `activity_removed` | A logged activity was removed | none |
 
 ## Never tracked
 

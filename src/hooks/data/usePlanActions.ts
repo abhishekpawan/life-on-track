@@ -4,7 +4,7 @@ import {
     addPlanEntry, applyTemplate, clearDays, copyDay, copyWeek, countTemplateEntries, deleteTemplate, removePlanEntry,
     saveWeekAsTemplate, updatePlanServings,
 } from '../../services/plan';
-import type { CopyMode, Day, FoodChoice, PlanSlot } from '../../types/domain';
+import type { CopyMode, Day, PlanChoice, PlanSlot } from '../../types/domain';
 import { parseDay } from '../../utils/date';
 import { useAction } from './useAction';
 
@@ -14,7 +14,7 @@ function daysBetween(from: Day, to: Day): number {
 }
 
 export function usePlanActions(): {
-    add: (day: Day, slot: PlanSlot, choice: FoodChoice) => Promise<boolean>;
+    add: (day: Day, slot: PlanSlot, choice: PlanChoice) => Promise<boolean>;
     setServings: (id: string, servings: number) => Promise<boolean>;
     remove: (id: string) => Promise<boolean>;
     copyDay: (from: Day, to: Day[], mode: CopyMode) => Promise<number | null>;
@@ -32,9 +32,11 @@ export function usePlanActions(): {
                 roots: ['plan'],
                 run: () => addPlanEntry(day, slot, choice),
                 failMessage: "Couldn't add it to your plan. Try again.",
-                onError: (error) => log.error('plan.save.failed', 'Adding a plan entry failed', { op: 'add', error }),
+                onError: (error) =>
+                    log.error('plan.save.failed', 'Adding a plan entry failed', { op: 'add', slot: slot === 'workout' ? slot : undefined, error }),
                 onSuccess: () => {
-                    if (slot !== 'workout') track('plan_entry_added', { kind: choice.kind, slot });
+                    if (slot === 'workout') track('workout_planned', { kind: choice.kind === 'workout' ? 'workout' : 'note' });
+                    else if (choice.kind !== 'workout') track('plan_entry_added', { kind: choice.kind, slot });
                 },
             });
             return result !== null;
@@ -55,13 +57,15 @@ export function usePlanActions(): {
         remove: async (id) => {
             const result = await act({
                 what: 'Removing from your plan',
-                roots: ['plan'],
+                // Deleting an entry sets its session's plan_entry_id to null, so the session list changes too.
+                roots: ['plan', 'sessions'],
                 // The slot it was in (null if it was already gone), for the analytics event.
                 run: async () => ({ slot: await removePlanEntry(id) }),
                 failMessage: "Couldn't remove it. Try again.",
                 onError: (error) => log.error('plan.save.failed', 'Removing a plan entry failed', { op: 'remove', error }),
                 onSuccess: ({ slot }) => {
-                    if (slot && slot !== 'workout') track('plan_entry_removed', { slot });
+                    if (slot === 'workout') track('workout_unplanned');
+                    else if (slot) track('plan_entry_removed', { slot });
                 },
             });
             return result !== null;
@@ -69,7 +73,7 @@ export function usePlanActions(): {
         copyDay: (from, to, mode) =>
             act({
                 what: 'Copying the day',
-                roots: ['plan'],
+                roots: ['plan', 'sessions'],
                 run: () => copyDay(from, to, mode),
                 failMessage: "Couldn't copy the day. Try again.",
                 onError: (error) => log.error('plan.save.failed', 'Copying a day failed', { op: 'copy_day', mode, error }),
@@ -78,7 +82,7 @@ export function usePlanActions(): {
         copyWeek: (fromMonday, toMonday, mode) =>
             act({
                 what: 'Copying the week',
-                roots: ['plan'],
+                roots: ['plan', 'sessions'],
                 run: () => copyWeek(fromMonday, toMonday, mode),
                 failMessage: "Couldn't copy the week. Try again.",
                 onError: (error) => log.error('plan.save.failed', 'Copying a week failed', { op: 'copy_week', mode, error }),
@@ -87,7 +91,7 @@ export function usePlanActions(): {
         clearDays: (from, to) =>
             act({
                 what: 'Clearing the plan',
-                roots: ['plan'],
+                roots: ['plan', 'sessions'],
                 run: () => clearDays(from, to),
                 failMessage: "Couldn't clear the plan. Try again.",
                 onError: (error) => log.error('plan.save.failed', 'Clearing plan days failed', { op: 'clear', error }),
@@ -112,7 +116,7 @@ export function usePlanActions(): {
         applyTemplate: (id, monday, mode) =>
             act({
                 what: 'Applying the template',
-                roots: ['plan'],
+                roots: ['plan', 'sessions'],
                 run: () => applyTemplate(id, monday, mode),
                 failMessage: "Couldn't apply the template. Try again.",
                 onError: (error) => log.error('plan.save.failed', 'Applying a week template failed', { op: 'template_apply', mode, error }),

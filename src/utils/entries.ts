@@ -1,8 +1,9 @@
-import type { EatenEntry, FoodChoice, FoodItem, Meal, PlanEntry } from '../types/domain';
+import type { EatenEntry, FoodChoice, FoodItem, Meal, PlanEntry, Workout } from '../types/domain';
 import { formatServings } from './format';
 
 type Foods = Map<string, FoodItem>;
 type Meals = Map<string, Meal>;
+type Workouts = Map<string, Workout>;
 
 const UNKNOWN = 'Unknown item';
 
@@ -18,17 +19,21 @@ export function choiceTitle(choice: FoodChoice, foods: Foods, meals: Meals): str
     return choice.note;
 }
 
-/** The title of a planned or eaten entry: the meal or food name ("2 × Roti" for servings other than one), or the note. */
-export function entryTitle(entry: PlanEntry | EatenEntry, foods: Foods, meals: Meals): string {
+/**
+ * The title of a planned or eaten entry: the meal or food name ("2 × Roti" for servings other than one), the workout's name
+ * (removed ones keep it; "Workout" when `workouts` is not given or does not know it), or the note.
+ */
+export function entryTitle(entry: PlanEntry | EatenEntry, foods: Foods, meals: Meals, workouts?: Workouts): string {
     if (entry.kind === 'meal') return (entry.meal_id ? meals.get(entry.meal_id)?.name : null) ?? UNKNOWN;
     if (entry.kind === 'food') return withServings((entry.food_item_id ? foods.get(entry.food_item_id)?.name : null) ?? UNKNOWN, entry.servings);
     if (entry.kind === 'note') return entry.note ?? '';
-    return 'Workout';
+    return (entry.kind === 'workout' && 'workout_id' in entry && entry.workout_id ? workouts?.get(entry.workout_id)?.name : null) ?? 'Workout';
 }
 
-/** True when the entry points at a meal or food item that has been removed (it still shows by name). */
-export function isRemoved(entry: PlanEntry | EatenEntry, foods: Foods, meals: Meals): boolean {
+/** True when the entry points at a meal, food item or workout that has been removed (it still shows by name). */
+export function isRemoved(entry: PlanEntry | EatenEntry, foods: Foods, meals: Meals, workouts?: Workouts): boolean {
     if (entry.kind === 'meal') return !!entry.meal_id && meals.get(entry.meal_id)?.deleted_at != null;
     if (entry.kind === 'food') return !!entry.food_item_id && foods.get(entry.food_item_id)?.deleted_at != null;
+    if (entry.kind === 'workout') return 'workout_id' in entry && !!entry.workout_id && workouts?.get(entry.workout_id)?.deleted_at != null;
     return false;
 }

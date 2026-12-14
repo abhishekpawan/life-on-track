@@ -1,4 +1,4 @@
-import type { CheckStatus, CopyMode, FoodEntryKind, FoodSlot } from '../types/domain';
+import type { CheckStatus, CopyMode, FoodEntryKind, FoodSlot, Measure, SessionStatus } from '../types/domain';
 
 /**
  * Every analytics event and its properties (spec: docs/analytics/analytics-spec.md). A typo in a name or a property that
@@ -18,12 +18,12 @@ export type AnalyticsEvents = {
     usage_data_changed: { on: boolean };
     offline_blocked: { action: string };
     slots_changed: { enabled: number };
-    // D. Library (food items and meals)
+    // D. Library (food items, meals, and the favourite star of exercises and workouts)
     food_item_saved: { op: 'create' | 'edit'; has_nutrition: boolean; from: 'library' | 'picker' };
     food_item_removed: undefined;
     meal_saved: { op: 'create' | 'edit'; items: number; from: 'library' | 'picker' };
     meal_removed: undefined;
-    favourite_changed: { type: 'food' | 'meal'; on: boolean };
+    favourite_changed: { type: 'food' | 'meal' | 'exercise' | 'workout'; on: boolean };
     // E. Week plan
     plan_entry_added: { kind: FoodEntryKind; slot: FoodSlot };
     plan_entry_removed: { slot: FoodSlot };
@@ -36,6 +36,17 @@ export type AnalyticsEvents = {
     // F. Today
     slot_checked: { slot: FoodSlot; status: CheckStatus | 'cleared'; when: 'today' | 'past' };
     extra_added: { kind: FoodEntryKind; slot: FoodSlot };
+    // G. Exercise (library, workout row of the plan, sessions)
+    exercise_saved: { op: 'create' | 'edit'; measure: Measure; from: 'library' | 'picker' };
+    exercise_removed: undefined;
+    workout_saved: { op: 'create' | 'edit'; exercises: number; from: 'library' | 'picker' };
+    workout_removed: undefined;
+    workout_planned: { kind: 'workout' | 'note' };
+    workout_unplanned: undefined;
+    workout_checked: { status: SessionStatus; how: 'one_tap' | 'sheet' | 'session'; sets: number };
+    workout_cleared: undefined;
+    activity_logged: { kind: 'workout' | 'exercise'; has_duration: boolean };
+    activity_removed: undefined;
 };
 
 export type AnalyticsEvent = keyof AnalyticsEvents;

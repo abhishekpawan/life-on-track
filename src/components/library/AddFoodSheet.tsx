@@ -9,7 +9,7 @@ import { formatServings } from '../../utils/format';
 import { MEAL_ITEMS_MAX } from '../../constants/limits';
 import type { FoodItem } from '../../types/domain';
 import { foodSubtitle, LIST_ROW_HEIGHT, matchesQuery, sortFavouritesFirst } from './libraryList';
-import { useKeyboardHeight } from './useKeyboardHeight';
+import { useKeyboardHeight } from '../../hooks/useKeyboardHeight';
 
 /**
  * "Add food" in the meal editor: a search over the live food items (favourites first), a "New food item" button that

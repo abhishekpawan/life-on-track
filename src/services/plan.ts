@@ -1,10 +1,10 @@
 import { supabase } from '../lib/supabase';
 import { codedError } from '../lib/appError';
 import { PLAN_ENTRIES_PER_SLOT_MAX } from '../constants/limits';
-import type { CopyMode, Day, FoodChoice, PlanEntry, PlanSlot, WeekTemplate } from '../types/domain';
+import type { CopyMode, Day, PlanChoice, PlanEntry, PlanSlot, WeekTemplate } from '../types/domain';
 import { FOOD_SLOTS } from '../types/domain';
 import { addDays } from '../utils/date';
-import { choiceFields } from './choice';
+import { planChoiceFields } from './choice';
 
 const SLOT_ORDER: readonly PlanSlot[] = [...FOOD_SLOTS, 'workout'];
 
@@ -27,7 +27,7 @@ export async function listWeekPlan(monday: Day): Promise<PlanEntry[]> {
 }
 
 /** Adds an entry at the end of its day and slot (position = the highest there + 1). */
-export async function addPlanEntry(day: Day, slot: PlanSlot, choice: FoodChoice): Promise<PlanEntry> {
+export async function addPlanEntry(day: Day, slot: PlanSlot, choice: PlanChoice): Promise<PlanEntry> {
     const last = await supabase
         .from('plan_entries')
         .select('position')
@@ -41,7 +41,7 @@ export async function addPlanEntry(day: Day, slot: PlanSlot, choice: FoodChoice)
 
     const { data, error } = await supabase
         .from('plan_entries')
-        .insert({ day, slot, position, ...choiceFields(choice) })
+        .insert({ day, slot, position, ...planChoiceFields(choice) })
         .select('*')
         .single();
     if (error) throw error;

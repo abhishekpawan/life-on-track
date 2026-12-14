@@ -8,7 +8,7 @@ import type { FoodItem } from '../../types/domain';
 import { ConfirmSheet } from './ConfirmSheet';
 import { DangerButton, EditorCard, FavouriteRow, TextField, type InputRef } from './editorParts';
 import { EditorFrame } from './EditorFrame';
-import { cleanNumberText } from './parseNumber';
+import { cleanNumberText } from '../../utils/parseNumber';
 import { foodDraftErrors, foodDraftFrom, foodDraftToInput, sameFoodDraft, type FoodDraft } from './foodDraft';
 
 export type FoodItemEditorProps = {

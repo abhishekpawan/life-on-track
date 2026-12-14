@@ -10,7 +10,7 @@ import { MealEditor } from '../library/MealEditor';
 import { NoteForm } from './NoteForm';
 import { FoodPickRow, MealPickRow, NewPickRow } from './PickerRows';
 import { PICKER_ROW_HEIGHT, pickerFoods, pickerMeals } from './pickerList';
-import { useKeyboardHeight } from '../plan/useKeyboardHeight';
+import { useKeyboardHeight } from '../../hooks/useKeyboardHeight';
 import { useSheetBack } from '../plan/useSheetBack';
 import { useFoodItems, useMeals } from '../../hooks/data';
 import { useTheme } from '../../hooks/useTheme';

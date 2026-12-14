@@ -1,4 +1,4 @@
-import type { Range } from '../../constants/limits';
+import type { Range } from '../constants/limits';
 
 export type ParsedNumber = { value: number | null; valid: boolean };
 
