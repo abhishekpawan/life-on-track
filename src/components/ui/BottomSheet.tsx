@@ -1,5 +1,5 @@
 import React, { ReactNode, useEffect, useRef, useState } from 'react';
-import { Animated, Easing, Platform, Pressable, StyleProp, StyleSheet, Text, useWindowDimensions, View, ViewStyle } from 'react-native';
+import { Animated, BackHandler, Easing, Platform, Pressable, StyleProp, StyleSheet, Text, useWindowDimensions, View, ViewStyle } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { X } from './icons';
 import { SpringPressable } from './SpringPressable';
@@ -52,6 +52,23 @@ export function BottomSheet({ visible, onClose, title, subtitle, backdropLabel, 
     const closing = useRef(false);
     // Covers the tab bar for as long as the sheet is mounted, the closing slide included.
     useOverlayLayer(mounted);
+
+    // The hardware Back closes an open sheet. Registered once per opening, so it sits above the screen's own handler (React
+    // Native calls the newest listener first) and a parent that registers after it (a multi-step sheet stepping back) still
+    // wins. The latest onClose is read through a ref (written in an effect, not during render) so an inline onClose does not
+    // re-register the listener on every render.
+    const onCloseRef = useRef(onClose);
+    useEffect(() => {
+        onCloseRef.current = onClose;
+    });
+    useEffect(() => {
+        if (!visible) return;
+        const sub = BackHandler.addEventListener('hardwareBackPress', () => {
+            onCloseRef.current();
+            return true;
+        });
+        return () => sub.remove();
+    }, [visible]);
 
     const slide = (toValue: 0 | 1, done?: () => void) => {
         // "Remove animations": set the end state at once. A zero-length native animation may never report `finished`,

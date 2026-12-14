@@ -35,7 +35,7 @@ export function DayCard({ day, isToday, isPast, slots, entries, foods, meals, on
     return (
         <View
             className="rounded-3xl bg-white dark:bg-gray-900 px-4 pt-3.5 pb-1.5 border-gray-200 dark:border-gray-800"
-            style={{ borderWidth: isToday ? 2 : 1, borderColor: isToday ? ink : undefined, opacity: isPast ? 0.72 : 1 }}
+            style={{ borderWidth: isToday ? 2 : 1, borderColor: isToday ? ink : isDarkMode ? gray[800] : gray[200], opacity: isPast ? 0.72 : 1 }}
         >
             <View className="flex-row items-center justify-between">
                 <View className="flex-row items-baseline flex-1" style={{ gap: 8 }}>
