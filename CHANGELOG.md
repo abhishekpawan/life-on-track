@@ -1,0 +1,25 @@
+# Life on Track changelog
+
+**Last updated:** 2026-12-14
+
+One section per version installed on the phone, newest first.
+
+## How versions work
+
+- **Version** (`version` in `app.config.js`, shown in Profile) changes once per release:
+  - **patch** (0.1.0 to 0.1.1): fixes and small polish only;
+  - **minor** (0.1.x to 0.2.0): a new feature or a visible change to a flow;
+  - **major** (0.x to 1.0.0): a redesign or anything that breaks saved data or habits.
+- **Build number** (`android.versionCode`) goes up by one for every build installed over the last one.
+- Every change the user will notice adds a line under **Unreleased** in the same commit. On release, rename Unreleased to the new version with its date and build number, and bump `version` and `versionCode`.
+
+## Unreleased (M0, first build: 0.1.0)
+
+### New
+- **Sign in with Google.** The app opens straight into your last session, also offline.
+- **Three tabs:** Today, Week and Library. They are empty for now; planning arrives with M1.
+- **Profile** (the avatar button on Today): your account, Sign out, and the app version. Back closes it; on Today, Back twice exits.
+- **Yin-yang icon, start screen and loader.** The app follows the phone's light or dark setting.
+
+### Behind the scenes
+- Failure log (`app_logs`), product analytics wired but off, saved data copy for offline reading, build optimisations and release signing.
