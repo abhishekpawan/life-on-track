@@ -20,3 +20,26 @@ export { default as Undo2 } from 'lucide-react-native/icons/undo-2';
 export { default as User } from 'lucide-react-native/icons/user';
 export { default as WifiOff } from 'lucide-react-native/icons/wifi-off';
 export { default as X } from 'lucide-react-native/icons/x';
+
+// M1 (food): added up front by the orchestrator so the three screen builds never edit this file at once.
+export { default as ArrowLeftRight } from 'lucide-react-native/icons/arrow-left-right';
+export { default as Bookmark } from 'lucide-react-native/icons/bookmark';
+export { default as CalendarPlus } from 'lucide-react-native/icons/calendar-plus';
+export { default as ChevronLeft } from 'lucide-react-native/icons/chevron-left';
+export { default as Circle } from 'lucide-react-native/icons/circle';
+export { default as CircleCheck } from 'lucide-react-native/icons/circle-check';
+export { default as CircleMinus } from 'lucide-react-native/icons/circle-minus';
+export { default as Clock } from 'lucide-react-native/icons/clock';
+export { default as Copy } from 'lucide-react-native/icons/copy';
+export { default as Ellipsis } from 'lucide-react-native/icons/ellipsis';
+export { default as LayoutTemplate } from 'lucide-react-native/icons/layout-template';
+export { default as ListPlus } from 'lucide-react-native/icons/list-plus';
+export { default as Minus } from 'lucide-react-native/icons/minus';
+export { default as Pencil } from 'lucide-react-native/icons/pencil';
+export { default as Plus } from 'lucide-react-native/icons/plus';
+export { default as Repeat } from 'lucide-react-native/icons/repeat';
+export { default as RotateCcw } from 'lucide-react-native/icons/rotate-ccw';
+export { default as Search } from 'lucide-react-native/icons/search';
+export { default as Star } from 'lucide-react-native/icons/star';
+export { default as StickyNote } from 'lucide-react-native/icons/sticky-note';
+export { default as Utensils } from 'lucide-react-native/icons/utensils';

@@ -9,6 +9,7 @@ import LibraryView from './views/LibraryView';
 import ProfileView from './views/ProfileView';
 import { TabBar } from './nav/TabBar';
 import { TabPane } from './nav/TabPane';
+import { OverlayProvider, SheetContainerPadContext, useOverlayOpen } from './nav/OverlayHost';
 import { useAppBackHandler } from '../hooks/useAppBackHandler';
 import { useScreenTracking } from '../hooks/useScreenTracking';
 
@@ -16,15 +17,28 @@ export type Tab = 'today' | 'week' | 'library';
 /** A screen opened over the tabs (the tab bar included). */
 export type Overlay = 'profile';
 
+/** Stacking order of the screen area: the tab bar over the panes, the panes over the bar while a sheet or editor is open, Profile over all. */
+const Z_BAR = 10;
+const Z_PANES_OVER_BAR = 20;
+const Z_PROFILE = 30;
+
 /**
  * The signed-in app: three tabs and one overlay, switched by state (no navigator). All three tab views stay mounted and the
- * hidden ones are frozen (TabPane), so switching is instant and each keeps its scroll position. Profile is drawn over the
- * tabs and the tab bar (padded above the navigation bar) and closes with its back arrow or the Back button. A bottom sheet
- * inside a tab covers that tab's area, above the tab bar.
+ * hidden ones are frozen (TabPane), so switching is instant and each keeps its scroll position. The panes fill the whole screen
+ * and the tab bar is drawn over their bottom edge (each tab pads its content by `useTabBarInset()`). While a sheet or full-screen
+ * editor is open anywhere in a pane (`useOverlayLayer`), the panes are drawn above the bar, so it covers the bar too. Profile is
+ * drawn over the tabs and the tab bar (padded above the navigation bar) and closes with its back arrow or the Back button.
  */
-export const App = () => {
+export const App = () => (
+    <OverlayProvider>
+        <AppScreens />
+    </OverlayProvider>
+);
+
+function AppScreens() {
     const [tab, setTab] = useState<Tab>('today');
     const [overlay, setOverlay] = useState<null | Overlay>(null);
+    const overlayOpen = useOverlayOpen();
     const pathname = usePathname();
     const insets = useSafeAreaInsets();
 
@@ -34,25 +48,37 @@ export const App = () => {
     return (
         <SafeAreaView edges={['left', 'right']} className="flex-1 bg-gray-50 dark:bg-gray-950">
             <View className="flex-1">
-                <TabPane visible={tab === 'today'}>
-                    <TodayView onProfilePress={() => setOverlay('profile')} />
-                </TabPane>
-                <TabPane visible={tab === 'week'}>
-                    <WeekView />
-                </TabPane>
-                <TabPane visible={tab === 'library'}>
-                    <LibraryView />
-                </TabPane>
-            </View>
-
-            <TabBar tab={tab} onChange={setTab} />
-
-            {overlay === 'profile' && (
-                // Padded above the Android navigation bar, as the tab bar is, so a page (and any sheet on it) ends above it.
-                <View style={[StyleSheet.absoluteFill, { paddingBottom: insets.bottom }]} className="bg-gray-50 dark:bg-gray-950">
-                    <ProfileView onBack={() => setOverlay(null)} />
+                <View
+                    style={[
+                        StyleSheet.absoluteFill,
+                        overlayOpen ? { zIndex: Z_PANES_OVER_BAR, elevation: Z_PANES_OVER_BAR } : { zIndex: 0, elevation: 0 },
+                    ]}
+                >
+                    <TabPane visible={tab === 'today'}>
+                        <TodayView onProfilePress={() => setOverlay('profile')} />
+                    </TabPane>
+                    <TabPane visible={tab === 'week'}>
+                        <WeekView />
+                    </TabPane>
+                    <TabPane visible={tab === 'library'}>
+                        <LibraryView />
+                    </TabPane>
                 </View>
-            )}
+
+                <TabBar tab={tab} onChange={setTab} zIndex={Z_BAR} />
+
+                {overlay === 'profile' && (
+                    // Padded above the Android navigation bar, as the tab bar is, so a page (and any sheet on it) ends above it.
+                    <View
+                        style={[StyleSheet.absoluteFill, { paddingBottom: insets.bottom, zIndex: Z_PROFILE, elevation: Z_PROFILE }]}
+                        className="bg-gray-50 dark:bg-gray-950"
+                    >
+                        <SheetContainerPadContext.Provider value={insets.bottom}>
+                            <ProfileView onBack={() => setOverlay(null)} />
+                        </SheetContainerPadContext.Provider>
+                    </View>
+                )}
+            </View>
         </SafeAreaView>
     );
-};
+}

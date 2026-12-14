@@ -27,7 +27,7 @@ export const PERSIST_MAX_AGE_MS = Infinity;
 
 // A saved copy from another app version or data shape is thrown away instead of being misread. The version changes with
 // each release; bump the number when the shape of a saved query (a food item, a plan row) changes during development.
-const PERSIST_SHAPE_VERSION = 1;
+const PERSIST_SHAPE_VERSION = 2;
 export const PERSIST_BUSTER = `${Constants.expoConfig?.version ?? '0'}-${PERSIST_SHAPE_VERSION}`;
 
 export const queryClient = new QueryClient({
@@ -55,7 +55,7 @@ export const PERSIST_MAX_ITEMS = 3000;
 
 // The first part of a query key (`['plan', userId, week]` -> 'plan') decides what is saved. Only these roots are: the
 // library, the week plan, the check-offs, exercises, workouts, sessions, templates and settings. Anything else stays in
-// memory. The features add their queries from M1 on; no query exists yet.
+// memory. M1 added settings, food-items, meals, plan, checks and templates (src/hooks/data/keys.ts).
 export const PERSISTED_QUERY_ROOTS = [
     'settings', 'food-items', 'meals', 'plan', 'checks', 'exercises', 'workouts', 'sessions', 'templates',
 ] as const;

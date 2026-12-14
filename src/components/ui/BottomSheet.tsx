@@ -1,10 +1,11 @@
 import React, { ReactNode, useEffect, useRef, useState } from 'react';
-import { Animated, Easing, Pressable, StyleProp, StyleSheet, Text, useWindowDimensions, View, ViewStyle } from 'react-native';
+import { Animated, Easing, Platform, Pressable, StyleProp, StyleSheet, Text, useWindowDimensions, View, ViewStyle } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { X } from './icons';
 import { SpringPressable } from './SpringPressable';
-import { useHomeIndicatorInset } from '../../hooks/useHomeIndicatorInset';
 import { useReduceMotion } from '../../hooks/useReduceMotion';
 import { useTheme } from '../../hooks/useTheme';
+import { useOverlayLayer, useSheetContainerPad } from '../nav/OverlayHost';
 import {
     SHEET_CLASS, SHEET_CLOSE_CLASS, SHEET_CLOSE_ICON_SIZE, SHEET_HANDLE_CLASS, SHEET_SCRIM_COLOR,
     SHEET_SHADOW, SHEET_SUBTITLE_CLASS, SHEET_TITLE_CLASS,
@@ -12,8 +13,8 @@ import {
 
 const OPEN_MS = 300;
 const CLOSE_MS = 200;
-// Space under the last row: on Android the screen is already padded above the navigation bar (App.tsx); on an
-// iPhone the sheet runs to the bottom edge, so it keeps its content clear of the home indicator.
+// Space under the last row, plus whatever keeps the content clear of the navigation bar or the home indicator when the sheet
+// reaches the screen's bottom edge (see `clearance` below).
 const BOTTOM_PADDING = 20;
 
 export interface BottomSheetProps {
@@ -34,19 +35,23 @@ export interface BottomSheetProps {
 /**
  * Every bottom sheet in the app: a dimmed backdrop that closes it, the sheet sliding up from the bottom edge with the
  * shared look (constants/sheet.ts), a handle, a title row with a close button, then the sheet's own content.
- * Render it last inside a screen, i.e. inside App's padded screen area (it covers its parent and extends past that
- * padding on an iPhone). Not a native Modal on purpose: a presented Modal clashes with
+ * Render it last inside a screen: it covers its parent. In a tab that is the pane, which runs to the screen's bottom edge, and
+ * while the sheet is on screen it counts as an overlay layer (`useOverlayLayer`), so it covers the tab bar too. Not a native Modal on purpose: a presented Modal clashes with
  * system dialogs and pickers (the date picker) on iOS. The screen's hardware back handler closes it by setting `visible` to false,
  * which slides it away like the close button does.
  */
 export function BottomSheet({ visible, onClose, title, subtitle, backdropLabel, instant = false, style, children }: BottomSheetProps) {
-    const homeInset = useHomeIndicatorInset();
+    const { bottom: safeBottom } = useSafeAreaInsets();
+    // How much of the bottom edge the screen this sheet is in already leaves free (0 in a tab, the inset in Profile).
+    const containerPad = useSheetContainerPad();
     const { gray } = useTheme();
     const reduceMotion = useReduceMotion();
     const { height: screenHeight } = useWindowDimensions();
     const shown = useRef(new Animated.Value(visible && instant ? 1 : 0)).current; // 0 = away, 1 = open
     const [mounted, setMounted] = useState(visible);
     const closing = useRef(false);
+    // Covers the tab bar for as long as the sheet is mounted, the closing slide included.
+    useOverlayLayer(mounted);
 
     const slide = (toValue: 0 | 1, done?: () => void) => {
         // "Remove animations": set the end state at once. A zero-length native animation may never report `finished`,
@@ -90,12 +95,15 @@ export function BottomSheet({ visible, onClose, title, subtitle, backdropLabel, 
 
     if (!mounted) return null;
 
+    // iPhone: the sheet always runs to the very bottom edge. Android: it stops at its container, which in a tab is the screen's
+    // edge (so it clears the navigation bar itself) and in Profile is already above it.
+    const clearance = Platform.OS === 'ios' ? safeBottom : Math.max(0, safeBottom - containerPad);
     const translateY = shown.interpolate({ inputRange: [0, 1], outputRange: [screenHeight, 0] });
 
     return (
-        // On an iPhone it reaches past the screen's bottom padding to the edge (see useHomeIndicatorInset).
+        // On an iPhone it reaches past a padded screen's bottom padding to the edge.
         <View
-            style={[StyleSheet.absoluteFill, styles.root, { bottom: -homeInset }]}
+            style={[StyleSheet.absoluteFill, styles.root, { bottom: Platform.OS === 'ios' ? -containerPad : 0 }]}
             accessibilityViewIsModal
             onAccessibilityEscape={dismiss}
         >
@@ -106,7 +114,7 @@ export function BottomSheet({ visible, onClose, title, subtitle, backdropLabel, 
             <Animated.View
                 className={SHEET_CLASS}
                 style={[
-                    { paddingBottom: homeInset ? Math.max(homeInset, BOTTOM_PADDING) + 12 : BOTTOM_PADDING, transform: [{ translateY }] },
+                    { paddingBottom: clearance ? Math.max(clearance, BOTTOM_PADDING) + 12 : BOTTOM_PADDING, transform: [{ translateY }] },
                     SHEET_SHADOW,
                     style,
                 ]}

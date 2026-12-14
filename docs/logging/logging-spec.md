@@ -56,6 +56,13 @@ One row in `public.app_logs`. No client can read or write the table; the app wri
 | Auth | `auth.signout.failed` | warn | `step` `signout`, `google`, `google_fallback`, `storage`, `cache`. `authFlows.ts`, `googleAuth.ts`, `clearLocalAccountData.ts` |
 | Data | `data.load.failed` | warn | Any react-query load, after its one retry (`op` = the first part of the query key). One `QueryCache.onError` in `queryClient.ts` |
 | Settings | `settings.save.failed` | warn | `which` `analytics` (the usage data switch could not be saved) |
+| Settings | `settings.save.failed` | error | `which` `slots` (the enabled meal slots) or `slot_time` (a slot's time) could not be saved. `useSettingsActions` (the same event is a `warn` for `which` `analytics`) |
+| Library | `food.save.failed` | error | `op` `create`, `edit` or `favourite`. `useFoodActions` |
+| Library | `food.remove.failed` | error | Removing a food item failed. `useFoodActions` |
+| Library | `meal.save.failed` | error | `op` `create`, `edit` or `favourite`. `useMealActions` |
+| Library | `meal.remove.failed` | error | Removing a meal failed. `useMealActions` |
+| Plan | `plan.save.failed` | error | `op` `add`, `servings`, `remove`, `copy_day`, `copy_week`, `clear`, `template_save`, `template_apply`, `template_delete`. `usePlanActions` |
+| Checks | `check.save.failed` | error | `op` `set`, `clear`, `extra_add`, `extra_remove`. `useCheckActions` |
 | Other | `analytics.start.failed` | warn | the caught error (PostHog could not start; nothing is logged when there is no key, which is the normal state) |
 
 ### Database, `source = db`
@@ -65,7 +72,7 @@ One row in `public.app_logs`. No client can read or write the table; the app wri
 | `logs.cleanup.done` | info | The nightly clean-up ran (`count` removed, `kept` rows). Its absence for more than a day means the job stopped. |
 | `log.rate_limited` | warn | Written by `log_event` (source `app`) when one account passes its hourly cap. |
 
-**Deliberately not logged:** cancelling the Google account picker (not a failure; it is an analytics event), a second tap while sign-in is open, haptics, the saved-login read (`savedLogin.ts`), the offline notice (`requireOnline`; analytics `offline_blocked`).
+**Deliberately not logged:** a name that already exists (Postgres `23505`: the user is told "You already have one called that"), cancelling the Google account picker (not a failure; it is an analytics event), a second tap while sign-in is open, haptics, the saved-login read (`savedLogin.ts`), the offline notice (`requireOnline`; analytics `offline_blocked`).
 
 ## Never log
 

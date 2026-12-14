@@ -4,6 +4,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { BookOpen, CalendarCheck, CalendarDays, type LucideIcon } from '../ui/icons';
 import { SpringPressable } from '../ui/SpringPressable';
 import { useTheme } from '../../hooks/useTheme';
+import { tabBarBottomPadding, tabBarHeight } from './tabBarInset';
 import type { Tab } from '../App';
 
 const ITEMS: { tab: Tab; label: string; Icon: LucideIcon }[] = [
@@ -14,10 +15,12 @@ const ITEMS: { tab: Tab; label: string; Icon: LucideIcon }[] = [
 
 /**
  * The bottom tab bar: Today, Week, Library. The active item is drawn in `ink` with a short bar above its icon; the others
- * are muted grey. The bar runs to the bottom edge and pads itself by the bottom safe-area inset (the Android navigation bar, an iPhone's
- * home indicator), so App does not pad the screen. Tapping acts at once (`delayMs={0}`), with SpringPressable's haptic.
+ * are muted grey. The bar is drawn over the bottom edge of the tab panes (absolute, `zIndex` above them until a sheet or editor
+ * is open, see App.tsx), exactly `tabBarHeight(inset)` tall, and pads itself by the bottom safe-area inset (the Android
+ * navigation bar, an iPhone's home indicator). Each tab pads its content by `useTabBarInset()`. Tapping acts at once
+ * (`delayMs={0}`), with SpringPressable's haptic.
  */
-export function TabBar({ tab, onChange }: { tab: Tab; onChange: (tab: Tab) => void }) {
+export function TabBar({ tab, onChange, zIndex }: { tab: Tab; onChange: (tab: Tab) => void; zIndex: number }) {
     const { ink, gray } = useTheme();
     const { bottom } = useSafeAreaInsets();
 
@@ -25,7 +28,7 @@ export function TabBar({ tab, onChange }: { tab: Tab; onChange: (tab: Tab) => vo
         <View
             accessibilityRole="tablist"
             className="flex-row bg-white dark:bg-gray-900 border-t border-gray-200 dark:border-gray-800"
-            style={{ paddingBottom: Math.max(bottom, 8) }}
+            style={{ position: 'absolute', left: 0, right: 0, bottom: 0, zIndex, height: tabBarHeight(bottom), paddingBottom: tabBarBottomPadding(bottom) }}
         >
             {ITEMS.map(({ tab: itemTab, label, Icon }) => {
                 const active = itemTab === tab;
@@ -44,7 +47,7 @@ export function TabBar({ tab, onChange }: { tab: Tab; onChange: (tab: Tab) => vo
                     >
                         <View className="h-[3px] w-6 rounded-full mb-1.5" style={{ backgroundColor: active ? ink : 'transparent' }} />
                         <Icon size={24} color={color} strokeWidth={active ? 2.4 : 2} />
-                        <Text className="text-xs font-semibold mt-1" style={{ color }}>{label}</Text>
+                        <Text className="text-xs font-semibold mt-1" maxFontSizeMultiplier={1.2} style={{ color }}>{label}</Text>
                     </SpringPressable>
                 );
             })}

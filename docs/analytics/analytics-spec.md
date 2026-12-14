@@ -24,6 +24,22 @@
 | `signed_out` | Sign-out finished | none |
 | `usage_data_changed` | "Share usage data" switched (no switch in the app yet) | `on` |
 | `offline_blocked` | A save was refused because the phone is offline | `action` (the fixed phrase passed to `requireOnline`) |
+| `slots_changed` | Profile: the enabled meal slots were saved (a time change alone is not sent) | `enabled` (how many slots are on) |
+| `food_item_saved` | A food item was created or edited | `op` (`create` or `edit`), `has_nutrition` (kcal or protein set), `from` (`library` or `picker`) |
+| `food_item_removed` | A food item was removed (soft delete) | none |
+| `meal_saved` | A meal was created or edited | `op` (`create` or `edit`), `items` (food items in it), `from` (`library` or `picker`) |
+| `meal_removed` | A meal was removed (soft delete) | none |
+| `favourite_changed` | The star of a food item or a meal was switched | `type` (`food` or `meal`), `on` |
+| `plan_entry_added` | An entry was added to a day's slot in the plan | `kind` (`meal`, `food` or `note`), `slot` (`breakfast`, `lunch`, `snacks` or `dinner`) |
+| `plan_entry_removed` | A planned entry was removed | `slot` (`breakfast`, `lunch`, `snacks` or `dinner`) |
+| `day_copied` | A day was copied onto other days | `days` (target days), `mode` (`fill` or `replace`) |
+| `week_copied` | A week was copied onto another week | `mode` (`fill` or `replace`), `entries` (entries written) |
+| `days_cleared` | A day or a week was cleared of plan entries | `days` (days in the range), `entries` (entries removed) |
+| `template_saved` | The week was saved as a template | `entries` (entries in the template) |
+| `template_applied` | A template was applied to a week | `mode` (`fill` or `replace`), `entries` (entries written) |
+| `template_deleted` | A template was deleted | none |
+| `slot_checked` | A food slot was checked, changed or cleared on Today (or a past day) | `slot` (`breakfast`, `lunch`, `snacks` or `dinner`), `status` (`as_planned`, `swapped`, `skipped` or `cleared`), `when` (`today` or `past`) |
+| `extra_added` | Something eaten that was not planned was logged | `kind` (`meal`, `food` or `note`), `slot` (`breakfast`, `lunch`, `snacks` or `dinner`) |
 
 ## Never tracked
 

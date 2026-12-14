@@ -19,6 +19,7 @@ One section per version installed on the phone, newest first.
 - **Sign in with Google.** The app opens straight into your last session, also offline.
 - **Three tabs:** Today, Week and Library. They are empty for now; planning arrives with M1.
 - **Profile** (the avatar button on Today): your account, Sign out, and the app version. Back closes it; on Today, Back twice exits.
+- **Sheets cover the tab bar.** A bottom sheet (and the editors that come with M1) now slides over the tab bar instead of stopping above it.
 - **Yin-yang icon, start screen and loader.** The app follows the phone's light or dark setting.
 
 ### Behind the scenes

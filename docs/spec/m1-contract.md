@@ -121,7 +121,7 @@ EntryChip({ title, removed, kind, onPress }: { title: string; removed?: boolean;
 | Library | `src/components/views/LibraryView.tsx`, `src/components/library/**`, Profile's new "Meal slots" section: `src/components/profile/MealSlotsSection.tsx` + its one-line mount in `ProfileView.tsx` |
 | Week | `src/components/views/WeekView.tsx`, `src/components/week/**`, `src/components/picker/**`, `src/components/plan/**` |
 | Today | `src/components/views/TodayView.tsx`, `src/components/today/**` |
-| New icons | each agent appends its icon lines to `src/components/ui/icons.ts` at the end of the file, one block per agent with a comment naming the area (merge by the orchestrator) |
+| Icons | `src/components/ui/icons.ts` is NOT edited by stage-B agents: the M1 set is already there (ArrowLeftRight, Bookmark, CalendarPlus, ChevronLeft/Right, Circle, CircleCheck, CircleMinus, Clock, Copy, Ellipsis, LayoutTemplate, ListPlus, Minus, Pencil, Plus, Repeat, RotateCcw, Search, Star, StickyNote, Utensils, Check, X, Trash2, ...). Missing one: use the closest and report it |
 
 Nobody else edits stage A files; a needed change there is reported, not made.
 
