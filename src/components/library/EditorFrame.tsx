@@ -19,8 +19,10 @@ const SLIDE_PX = 28;
  * Back does (`onBack` returns nothing: it closes sheets, asks about unsaved changes or closes) and any sheets as `sheets`,
  * which sit over the whole editor.
  */
-export function EditorFrame({ title, canSave, saving, onSave, onBack, children, sheets }: {
+export function EditorFrame({ title, saveLabel = 'Save', canSave, saving, onSave, onBack, children, sheets }: {
     title: string;
+    /** The header button's word: "Save" for editors, "Finish" for the workout session. */
+    saveLabel?: string;
     canSave: boolean;
     saving: boolean;
     onSave: () => void;
@@ -73,9 +75,9 @@ export function EditorFrame({ title, canSave, saving, onSave, onBack, children, 
                         disabled={!active}
                         className="h-10 px-5 rounded-full items-center justify-center"
                         style={{ backgroundColor: ink, opacity: active ? 1 : 0.3 }}
-                        accessibilityLabel="Save"
+                        accessibilityLabel={saveLabel}
                     >
-                        {saving ? <ActivityIndicator size="small" color={onInk} /> : <Text className="font-bold" style={{ color: onInk }}>Save</Text>}
+                        {saving ? <ActivityIndicator size="small" color={onInk} /> : <Text className="font-bold" style={{ color: onInk }}>{saveLabel}</Text>}
                     </SpringPressable>
                 </View>
 

@@ -1,5 +1,5 @@
 /**
- * The app's own types for M1 (food) and the shared plan. Rows come from the generated `database.ts`; the text columns that the
+ * The app's own types for M1 (food), M2 (exercise) and the shared plan. Rows come from the generated `database.ts`; the text columns that the
  * database restricts with check constraints are narrowed here to their unions. This file is the contract between the data
  * layer (src/services, src/hooks/data) and the screens: change it only on purpose, with the migrations.
  */
@@ -67,5 +67,93 @@ export type EatenEntry = Omit<Tables<'eaten_entries'>, 'slot' | 'kind' | 'reason
 
 export type WeekTemplate = Tables<'week_templates'>;
 
+/** Anything a plan entry is made from: a food pick, or a workout (the workout row only). */
+export type PlanChoice = FoodChoice | { kind: 'workout'; workout_id: string };
+
 /** Calories and protein of an entry, a meal or a day. `partial` is true when some food in it has no value. */
 export type Nutrition = { kcal: number; protein_g: number; partial: boolean; any: boolean };
+
+// ---- M2: exercise ----
+
+export type ExerciseKind = 'strength' | 'cardio' | 'mobility' | 'sport' | 'other';
+export const EXERCISE_KINDS: readonly ExerciseKind[] = ['strength', 'cardio', 'mobility', 'sport', 'other'];
+export const EXERCISE_KIND_LABEL: Record<ExerciseKind, string> = {
+    strength: 'Strength',
+    cardio: 'Cardio',
+    mobility: 'Mobility',
+    sport: 'Sport',
+    other: 'Other',
+};
+
+/** How an exercise is counted: which target and set fields mean something for it. */
+export type Measure = 'reps' | 'reps_weight' | 'time' | 'distance';
+export const MEASURES: readonly Measure[] = ['reps', 'reps_weight', 'time', 'distance'];
+export const MEASURE_LABEL: Record<Measure, string> = { reps: 'Reps', reps_weight: 'Reps + weight', time: 'Time', distance: 'Distance' };
+
+/** An exercise; `deleted_at` set means removed (still shown by name in workouts and history). */
+export type Exercise = Omit<Tables<'exercises'>, 'kind' | 'measure'> & { kind: ExerciseKind; measure: Measure };
+export type ExerciseInput = {
+    name: string;
+    kind: ExerciseKind;
+    measure: Measure;
+    notes: string | null;
+    is_favourite: boolean;
+};
+
+/**
+ * A workout's target for one exercise. Which fields count depends on the exercise's measure (reps: sets, reps; reps_weight:
+ * sets, reps, kg; time: sets, seconds; distance: metres); null = not set. Rest applies between sets.
+ */
+export type WorkoutTarget = {
+    target_sets: number | null;
+    target_reps: number | null;
+    target_weight_kg: number | null;
+    target_seconds: number | null;
+    target_distance_m: number | null;
+    rest_seconds: number | null;
+};
+/** One exercise of a workout, in order. An exercise is in a workout at most once (set numbers are per exercise). */
+export type WorkoutItem = WorkoutTarget & { exercise_id: string; position: number };
+export type Workout = Tables<'workouts'> & { items: WorkoutItem[] };
+export type WorkoutInput = {
+    name: string;
+    notes: string | null;
+    is_favourite: boolean;
+    /** In display order. */
+    items: (WorkoutTarget & { exercise_id: string })[];
+};
+
+export type SessionStatus = 'done' | 'partial' | 'skipped';
+/** One logged set. `set_no` counts from 1 per exercise in a session. Fields as in `WorkoutTarget`. */
+export type SessionSet = {
+    exercise_id: string;
+    set_no: number;
+    reps: number | null;
+    weight_kg: number | null;
+    seconds: number | null;
+    distance_m: number | null;
+};
+/**
+ * A planned workout-row entry checked off (`plan_entry_id` set: a workout or a note), or an activity done without a plan
+ * (`plan_entry_id` null: a whole workout by `workout_id`, or one exercise named by its one set). Sets sorted by set_no.
+ */
+export type WorkoutSession = Omit<Tables<'workout_sessions'>, 'status'> & { status: SessionStatus; sets: SessionSet[] };
+export type SessionInput = {
+    day: Day;
+    plan_entry_id: string | null;
+    workout_id: string | null;
+    status: SessionStatus;
+    duration_min: number | null;
+    note: string | null;
+    sets: SessionSet[];
+};
+/** How a session was saved (analytics and the failure log's `op`). */
+export type SessionHow = 'one_tap' | 'sheet' | 'session' | 'activity';
+
+/** "Last time's numbers": an exercise's sets in the latest done or partial session before a day. */
+export type LastNumbers = { exercise_id: string; day: Day; sets: SessionSet[] };
+
+/** What the workout row of a day is planned with (the workout picker in plan mode). */
+export type WorkoutPlanChoice = { kind: 'workout'; workout_id: string } | { kind: 'note'; note: string };
+/** An activity done without a plan (the workout picker in activity mode). */
+export type ActivityChoice = { kind: 'workout'; workout_id: string } | { kind: 'exercise'; exercise_id: string };

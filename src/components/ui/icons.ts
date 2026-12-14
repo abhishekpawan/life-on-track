@@ -43,3 +43,15 @@ export { default as Search } from 'lucide-react-native/icons/search';
 export { default as Star } from 'lucide-react-native/icons/star';
 export { default as StickyNote } from 'lucide-react-native/icons/sticky-note';
 export { default as Utensils } from 'lucide-react-native/icons/utensils';
+
+// M2 (exercise): added up front by the orchestrator, as for M1.
+export { default as Activity } from 'lucide-react-native/icons/activity';
+export { default as ArrowDown } from 'lucide-react-native/icons/arrow-down';
+export { default as ArrowUp } from 'lucide-react-native/icons/arrow-up';
+export { default as CircleDashed } from 'lucide-react-native/icons/circle-dashed';
+export { default as Dumbbell } from 'lucide-react-native/icons/dumbbell';
+export { default as Flag } from 'lucide-react-native/icons/flag';
+export { default as Footprints } from 'lucide-react-native/icons/footprints';
+export { default as History } from 'lucide-react-native/icons/history';
+export { default as Play } from 'lucide-react-native/icons/play';
+export { default as Timer } from 'lucide-react-native/icons/timer';
