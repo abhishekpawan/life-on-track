@@ -19,15 +19,24 @@ How to build Life on Track and put it on the phone, from this PC (Windows, Git B
 
 ```bash
 npx expo prebuild -p android --clean     # regenerates android/ from app.config.js and the plugins
+# Windows PC only, after every prebuild --clean (it deletes local.properties):
+echo 'cmake.dir=C\:/Users/USER/AppData/Local/Android/Sdk/cmake/3.31.6' >> android/local.properties
 cd android
 ./gradlew assembleRelease                # Windows PowerShell: .\gradlew.bat assembleRelease
 adb install -r app/build/outputs/apk/release/app-release.apk
 ```
 
 - Run `prebuild --clean` after changing `app.config.js`, a plugin, an Expo or native dependency, or the version. For a JavaScript-only change `assembleRelease` alone is enough.
+- **Xiaomi / Poco phones** refuse `adb install` (`INSTALL_FAILED_USER_RESTRICTED`) while Developer options' "Install via USB" is off. Without changing that setting, install through the phone's package manager instead (Git Bash: `export MSYS_NO_PATHCONV=1` first, or the phone paths get rewritten):
+  `adb push app/build/outputs/apk/release/app-release.apk /data/local/tmp/lot.apk && adb shell pm install -r /data/local/tmp/lot.apk && adb shell rm /data/local/tmp/lot.apk`
 - `adb install -r` keeps the app's data. Android refuses a build with the same or a lower `versionCode`, and one signed with a different key (uninstall first).
 - Development build with Metro: `npm run android` (`expo run:android`). Google Sign-In needs a development or release build; it does not work in Expo Go.
 - No EAS build is set up; `eas.json` is the template's and unused.
+- **Windows: "Filename longer than 260 characters"** from ninja (react-native-gesture-handler's codegen objects embed the
+  project path twice, ~350 characters). Needs Windows long paths on (`LongPathsEnabled = 1`, already set on the home PC)
+  **and** CMake 3.31.6 (its ninja 1.12 honours long paths; the default 3.22.1's ninja 1.10 does not), selected by the
+  `cmake.dir` line above. A `subst` drive or a shorter folder does not get under 260. Same fix as FridgeOwl
+  (`docs/setup/Initial_Project_Setup.md` there).
 
 ## Signing
 
