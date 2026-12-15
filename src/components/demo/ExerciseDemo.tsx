@@ -10,10 +10,12 @@ import { catalogueEntry, catalogueFrames } from '../../data/catalogue';
 const HOLD_MS = 1200;
 const FADE_MS = 300;
 const DOT = 6;
+const FRAME_LAYER = { position: 'absolute', top: 8, left: 8, right: 8, bottom: 8 } as const;
+const FRAME_IMAGE = { width: '100%', height: '100%' } as const;
 
 /**
- * The demo of one catalogue exercise: its start and end drawings on a white panel, the end one fading in and out over the
- * start one in a loop. The drawings are black line art, so the panel stays white in dark mode too (the one deliberate
+ * The demo of one catalogue exercise: its start and end drawings on a white panel, cross-fading in a loop (one fades out as
+ * the other fades in). The drawings are black line art, so the panel stays white in dark mode too (the one deliberate
  * exception to the app's dark surfaces). With the phone's "remove animations" on, nothing loops: the start drawing shows
  * and a tap swaps start and end. Two dots under the panel show which drawing is up.
  */
@@ -46,6 +48,8 @@ export function ExerciseDemo({ catalogueId, height }: { catalogueId: string; hei
         return () => cancelAnimation(end);
     }, [reduceMotion, endShown, end]);
 
+    // The drawings are transparent line art: the start one fades out as the end one fades in, or both would show at once.
+    const startStyle = useAnimatedStyle(() => ({ opacity: 1 - end.value }));
     const endStyle = useAnimatedStyle(() => ({ opacity: end.value }));
     const startDot = useAnimatedStyle(() => ({ opacity: 1 - 0.75 * end.value }));
     const endDot = useAnimatedStyle(() => ({ opacity: 0.25 + 0.75 * end.value }));
@@ -59,8 +63,13 @@ export function ExerciseDemo({ catalogueId, height }: { catalogueId: string; hei
             accessible
             accessibilityLabel={`${name}, start and end position`}
         >
-            <Image source={frames[0]} resizeMode="contain" style={{ position: 'absolute', top: 8, left: 8, right: 8, bottom: 8 }} />
-            <Animated.Image source={frames[1]} resizeMode="contain" style={[{ position: 'absolute', top: 8, left: 8, right: 8, bottom: 8 }, endStyle]} />
+            {/* Each drawing fills a padded layer: an Image needs its own width and height for "contain" to scale it down. */}
+            <Animated.View style={[FRAME_LAYER, startStyle]}>
+                <Image source={frames[0]} resizeMode="contain" style={FRAME_IMAGE} />
+            </Animated.View>
+            <Animated.View style={[FRAME_LAYER, endStyle]}>
+                <Image source={frames[1]} resizeMode="contain" style={FRAME_IMAGE} />
+            </Animated.View>
         </View>
     );
 
