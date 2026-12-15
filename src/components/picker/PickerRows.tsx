@@ -8,7 +8,7 @@ import { mealNutrition } from '../../utils/nutrition';
 import { PICKER_ROW_HEIGHT } from './pickerList';
 import { SLOT_LABEL, type FoodItem, type FoodSlot, type Meal } from '../../types/domain';
 
-function RowShell({ title, favourite, line, onPress, label }: { title: string; favourite: boolean; line: string; onPress: () => void; label: string }) {
+export function RowShell({ title, favourite, line, onPress, label }: { title: string; favourite: boolean; line: string; onPress: () => void; label: string }) {
     const { ink, gray, isDarkMode } = useTheme();
     return (
         <SpringPressable
@@ -51,8 +51,8 @@ export function FoodPickRow({ food, onPick }: { food: FoodItem; onPick: () => vo
     return <RowShell title={food.name} favourite={food.is_favourite} line={parts.filter(Boolean).join(' · ')} onPress={onPick} label={`Add ${food.name}`} />;
 }
 
-/** The "+ New meal" / "+ New food item" row at the top of a list; it carries what was typed in the search box. */
-export function NewPickRow({ what, typed, onPress }: { what: 'meal' | 'food item'; typed: string; onPress: () => void }) {
+/** The "+ New meal" / "+ New food item" / "+ New workout" / "+ New exercise" row at the top of a list; it carries what was typed in the search box. */
+export function NewPickRow({ what, typed, onPress }: { what: 'meal' | 'food item' | 'workout' | 'exercise'; typed: string; onPress: () => void }) {
     const { onInk, ink } = useTheme();
     const name = typed.trim();
     return (

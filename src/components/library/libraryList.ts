@@ -1,6 +1,6 @@
 import { formatKcal, formatProtein } from '../../utils/format';
 import { foodNutrition, mealNutrition } from '../../utils/nutrition';
-import type { FoodItem, Meal } from '../../types/domain';
+import { EXERCISE_KIND_LABEL, MEASURE_LABEL, type Exercise, type FoodItem, type Meal, type Workout } from '../../types/domain';
 
 /** Row height of every library-style list (Library, the add-food sheet): fixed, so the lists can use getItemLayout. */
 export const LIST_ROW_HEIGHT = 68;
@@ -34,6 +34,17 @@ export function mealSubtitle(meal: Meal, foods: Map<string, FoodItem>): string {
     const total = mealNutrition(meal, foods);
     if (total.any) parts.push(`${formatKcal(total.kcal)}${total.partial ? '+' : ''}`);
     return parts.join(' · ');
+}
+
+/** The muted line under an exercise: "Strength · Reps + weight". */
+export function exerciseSubtitle(exercise: Exercise): string {
+    return `${EXERCISE_KIND_LABEL[exercise.kind]} · ${MEASURE_LABEL[exercise.measure]}`;
+}
+
+/** The muted line under a workout: "5 exercises" (removed exercises still count). */
+export function workoutSubtitle(workout: Workout): string {
+    const count = workout.items.length;
+    return `${count} ${count === 1 ? 'exercise' : 'exercises'}`;
 }
 
 /** "Total: 520 kcal · 62 g protein" for a meal being edited, or null while no food in it has values. */

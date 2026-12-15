@@ -1,6 +1,7 @@
 import React, { useRef, useState } from 'react';
 import { ScrollView, Text, View } from 'react-native';
 import { FoodPicker } from '../picker/FoodPicker';
+import { WorkoutPicker } from '../picker/WorkoutPicker';
 import { DayCard } from '../week/DayCard';
 import { DayCardSkeleton } from '../week/DayCardSkeleton';
 import { DayMenuSheet } from '../week/DayMenuSheet';
@@ -10,14 +11,14 @@ import { useSheetTarget } from '../week/useSheetTarget';
 import { WeekHeader } from '../week/WeekHeader';
 import { WeekMenuSheet } from '../week/WeekMenuSheet';
 import { useTabBarInset } from '../nav/tabBarInset';
-import { useFoodItems, useMeals, usePlanActions, useSettings, useWeekPlan } from '../../hooks/data';
+import { useFoodItems, useMeals, usePlanActions, useSettings, useWeekPlan, useWeekSessions, useWorkouts } from '../../hooks/data';
 import { useToday } from '../../hooks/useToday';
 import { SCREEN_PADDING_HORIZONTAL } from '../../constants/tokens';
 import { addDays, formatDayShort, isPast, mondayOf, weekDays } from '../../utils/date';
 import { entryTitle } from '../../utils/entries';
-import { SLOT_LABEL, type Day, type FoodChoice, type FoodSlot, type PlanEntry } from '../../types/domain';
+import { SLOT_LABEL, type Day, type FoodChoice, type FoodSlot, type PlanEntry, type WorkoutPlanChoice } from '../../types/domain';
 
-/** Week: the planner. A card per day with a row per enabled slot; add with +, tap a chip to change it, ⋯ menus to copy and clear. */
+/** Week: the planner. A card per day with a row per enabled slot and a Workout row; add with +, tap a chip to change it, ⋯ menus to copy and clear. */
 export default function WeekView() {
     const tabBarInset = useTabBarInset();
     const today = useToday();
@@ -30,9 +31,12 @@ export default function WeekView() {
     const plan = useWeekPlan(monday);
     const foods = useFoodItems();
     const meals = useMeals();
+    const workouts = useWorkouts();
+    const sessions = useWeekSessions(monday);
     const actions = usePlanActions();
 
     const picker = useSheetTarget<{ day: Day; slot: FoodSlot }>();
+    const workoutPicker = useSheetTarget<Day>();
     const entrySheet = useSheetTarget<PlanEntry>();
     const dayMenu = useSheetTarget<Day>();
     const [weekMenuOpen, setWeekMenuOpen] = useState(false);
@@ -49,8 +53,14 @@ export default function WeekView() {
         if (target) void actions.add(target.day, target.slot, choice);
     };
 
+    const pickWorkout = (choice: WorkoutPlanChoice) => {
+        const day = workoutPicker.target;
+        workoutPicker.hide();
+        if (day) void actions.add(day, 'workout', choice);
+    };
+
     const slots = settings.enabledSlots;
-    const loading = settings.isLoading || plan.isLoading;
+    const loading = settings.isLoading || plan.isLoading || workouts.isLoading || sessions.isLoading;
     const pickTarget = picker.target;
     const entry = entrySheet.target;
 
@@ -70,11 +80,11 @@ export default function WeekView() {
                 showsVerticalScrollIndicator={false}
             >
                 {!loading && plan.entries.length === 0 ? (
-                    <Text className="text-sm text-gray-500 dark:text-gray-400 text-center px-6 pb-1">Tap + to plan a meal, or copy last week.</Text>
+                    <Text className="text-sm text-gray-500 dark:text-gray-400 text-center px-6 pb-1">Tap + to plan a meal or a workout, or copy last week.</Text>
                 ) : null}
                 {weekDays(monday).map((day) =>
                     loading ? (
-                        <DayCardSkeleton key={day} rows={slots.length || 2} />
+                        <DayCardSkeleton key={day} rows={slots.length + 1} />
                     ) : (
                         <DayCard
                             key={day}
@@ -85,7 +95,10 @@ export default function WeekView() {
                             entries={plan.entries.filter((e) => e.day === day)}
                             foods={foods.byId}
                             meals={meals.byId}
+                            workouts={workouts.byId}
+                            sessionOf={sessions.sessionOf}
                             onAdd={(d, slot) => picker.show({ day: d, slot })}
+                            onAddWorkout={workoutPicker.show}
                             onEntry={entrySheet.show}
                             onMenu={dayMenu.show}
                         />
@@ -103,10 +116,17 @@ export default function WeekView() {
                 onPick={pick}
                 onClose={picker.hide}
             />
+            <WorkoutPicker
+                visible={workoutPicker.open}
+                title={workoutPicker.target ? `Workout · ${formatDayShort(workoutPicker.target)}` : ''}
+                mode="plan"
+                onPick={pickWorkout}
+                onClose={workoutPicker.hide}
+            />
             <EntrySheet
                 visible={entrySheet.open}
                 entry={entry}
-                title={entry ? entryTitle(entry, foods.byId, meals.byId) : ''}
+                title={entry ? entryTitle(entry, foods.byId, meals.byId, workouts.byId) : ''}
                 subtitle={entry ? `${entry.slot === 'workout' ? 'Workout' : SLOT_LABEL[entry.slot]} · ${formatDayShort(entry.day)}` : ''}
                 onClose={entrySheet.hide}
             />

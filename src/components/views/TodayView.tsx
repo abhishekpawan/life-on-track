@@ -13,7 +13,11 @@ import { NutritionLine } from '../today/NutritionLine';
 import { SlotCard } from '../today/SlotCard';
 import { SlotChoiceSheet } from '../today/SlotChoiceSheet';
 import { SlotPlaceholder } from '../today/SlotPlaceholder';
+import { WorkoutSection } from '../today/WorkoutSection';
+import { WorkoutSheets } from '../today/WorkoutSheets';
 import { useTodayData, type SlotData } from '../today/useTodayData';
+import { useTodayWorkouts } from '../today/useTodayWorkouts';
+import { useWorkoutFlow } from '../today/useWorkoutFlow';
 import { useCheckHint } from '../today/useCheckHint';
 import { useTodayFlow } from '../today/useTodayFlow';
 import { useCheckActions, usePlanActions } from '../../hooks/data';
@@ -23,9 +27,9 @@ import { SCREEN_PADDING_HORIZONTAL } from '../../constants/tokens';
 import { SLOT_LABEL, type CheckStatus, type FoodChoice, type FoodSlot } from '../../types/domain';
 import { currentSlot, formatDayShort, formatDayLong } from '../../utils/date';
 
-const REFRESH_ROOTS = ['settings', 'food-items', 'meals', 'plan', 'checks'] as const;
+const REFRESH_ROOTS = ['settings', 'food-items', 'meals', 'plan', 'checks', 'exercises', 'workouts', 'sessions'] as const;
 
-/** Today: the day's meal slots to tick off, with the day's balance on top. The profile button opens Profile. */
+/** Today: the day's meal slots and workout to tick off, with the day's balance on top. The profile button opens Profile. */
 export default function TodayView({ onProfilePress }: { onProfilePress: () => void }) {
     const today = useToday();
     const tabBarInset = useTabBarInset();
@@ -33,11 +37,16 @@ export default function TodayView({ onProfilePress }: { onProfilePress: () => vo
     const queryClient = useQueryClient();
     const data = useTodayData(today);
     const flow = useTodayFlow();
+    const wk = useTodayWorkouts(today);
     const checks = useCheckActions();
     const plan = usePlanActions();
     const checkHint = useCheckHint();
     const [refreshing, setRefreshing] = useState(false);
+    const workoutFlow = useWorkoutFlow(today, wk, checkHint.dismiss);
     const hintAt = data.slots.findIndex((s) => s.planned.length > 0 && !s.check);
+    // The one-time check hint sits under the first meal that can be ticked, else under the first workout that can.
+    const hintEntryId = checkHint.show && hintAt < 0 ? (wk.entries.find((e) => e.workout_id && !wk.sessionOf(e.id))?.id ?? null) : null;
+    const loading = data.loading || wk.loading;
 
     const refresh = async () => {
         setRefreshing(true);
@@ -93,7 +102,7 @@ export default function TodayView({ onProfilePress }: { onProfilePress: () => vo
                     <RefreshControl refreshing={refreshing} onRefresh={refresh} colors={[ink]} tintColor={ink} progressBackgroundColor={isDarkMode ? gray[800] : gray[50]} />
                 }
             >
-                {data.loading ? (
+                {loading ? (
                     <>
                         <SlotPlaceholder />
                         <SlotPlaceholder />
@@ -101,7 +110,14 @@ export default function TodayView({ onProfilePress }: { onProfilePress: () => vo
                     </>
                 ) : (
                     <>
-                        <DayBalance done={data.doneCount} total={data.slots.length} nothingYet={data.nothingYet} nextSlot={nextSlot} />
+                        <DayBalance
+                            done={data.doneCount + wk.checkedCount}
+                            total={data.slots.length + wk.entries.length}
+                            nothingYet={data.nothingYet && wk.entries.length === 0}
+                            nextSlot={nextSlot}
+                            hasWorkout={wk.entries.length > 0}
+                            workoutNext={wk.checkedCount < wk.entries.length}
+                        />
                         {data.slots.map((s, index) => (
                             <React.Fragment key={s.slot}>
                                 <SlotCard
@@ -130,6 +146,7 @@ export default function TodayView({ onProfilePress }: { onProfilePress: () => vo
                             <Plus size={18} color={ink} />
                             <Text className="text-base font-semibold text-gray-900 dark:text-white ml-2">Add something I ate</Text>
                         </SpringPressable>
+                        <WorkoutSection wk={wk} flow={workoutFlow} foods={data.foods} meals={data.meals} hintEntryId={hintEntryId} />
                     </>
                 )}
             </ScrollView>
@@ -145,6 +162,7 @@ export default function TodayView({ onProfilePress }: { onProfilePress: () => vo
                 onClose={flow.close}
             />
             <FoodPicker visible={flow.sheet === 'pick'} title={pickTitle} slot={flow.slot} allowNote onPick={pick} onClose={flow.close} />
+            <WorkoutSheets today={today} wk={wk} flow={workoutFlow} foods={data.foods} meals={data.meals} />
         </View>
     );
 }

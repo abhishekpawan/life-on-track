@@ -4,8 +4,8 @@ import { SpringPressable } from '../ui/SpringPressable';
 import { useTheme } from '../../hooks/useTheme';
 import { PLAN_NOTE_MAX } from '../../constants/limits';
 
-/** The picker's Note segment: a short text such as "Eating out", at most `PLAN_NOTE_MAX` characters. */
-export function NoteForm({ onAdd }: { onAdd: (note: string) => void }) {
+/** The picker's Note segment: a short text such as "Eating out", at most `PLAN_NOTE_MAX` characters. `placeholder` is the example shown while empty. */
+export function NoteForm({ onAdd, placeholder = 'Eating out, leftovers, fasting…' }: { onAdd: (note: string) => void; placeholder?: string }) {
     const { gray, ink, onInk, isDarkMode } = useTheme();
     const [text, setText] = useState('');
     const note = text.trim();
@@ -20,7 +20,7 @@ export function NoteForm({ onAdd }: { onAdd: (note: string) => void }) {
                     value={text}
                     onChangeText={setText}
                     maxLength={PLAN_NOTE_MAX}
-                    placeholder="Eating out, leftovers, fasting…"
+                    placeholder={placeholder}
                     placeholderTextColor={isDarkMode ? gray[500] : gray[400]}
                     className="flex-1 text-base text-gray-900 dark:text-white py-1"
                     autoFocus

@@ -4,11 +4,13 @@ import { BottomSheet } from '../ui/BottomSheet';
 import { Minus, Plus, Trash2 } from '../ui/icons';
 import { SpringPressable } from '../ui/SpringPressable';
 import { ActionButton } from './SheetParts';
+import { WorkoutDetails } from './WorkoutDetails';
 import { useSheetBack } from '../plan/useSheetBack';
-import { useFoodItems, useMeals, usePlanActions } from '../../hooks/data';
+import { useFoodItems, useMeals, usePlanActions, useWeekSessions, useWorkouts } from '../../hooks/data';
 import { useTheme } from '../../hooks/useTheme';
 import { SERVINGS_MAX, SERVINGS_STEP } from '../../constants/limits';
 import { DANGER_COLOR } from '../../constants/tokens';
+import { mondayOf } from '../../utils/date';
 import { choiceTitle } from '../../utils/entries';
 import { formatServings } from '../../utils/format';
 import type { PlanEntry } from '../../types/domain';
@@ -23,7 +25,10 @@ interface EntrySheetProps {
     onClose: () => void;
 }
 
-/** Tap a chip on Week: its name, the servings stepper for a food item (saved with the Save button), and Remove. */
+/**
+ * Tap a chip on Week: its name, the servings stepper for a food item (saved with the Save button), a workout's exercises and
+ * result, and Remove.
+ */
 export function EntrySheet({ visible, entry, title, subtitle, onClose }: EntrySheetProps) {
     useSheetBack(visible, onClose);
     return (
@@ -37,9 +42,15 @@ function EntryBody({ entry, onClose }: { entry: PlanEntry; onClose: () => void }
     const { gray, isDarkMode } = useTheme();
     const foods = useFoodItems();
     const meals = useMeals();
+    const workouts = useWorkouts();
+    const sessions = useWeekSessions(mondayOf(entry.day));
     const actions = usePlanActions();
     const [servings, setServings] = useState(entry.servings ?? 1);
     const meal = entry.kind === 'meal' && entry.meal_id ? meals.byId.get(entry.meal_id) : undefined;
+    const workout = entry.kind === 'workout' && entry.workout_id ? workouts.byId.get(entry.workout_id) : undefined;
+    const session = entry.kind === 'workout' ? sessions.sessionOf(entry.id) : undefined;
+    // A checked workout that leaves the plan stays in the log as an activity (a skipped one disappears).
+    const keepsLog = session != null && session.status !== 'skipped';
     const changed = servings !== (entry.servings ?? 1);
     const stepColor = isDarkMode ? gray[200] : gray[800];
 
@@ -57,6 +68,8 @@ function EntryBody({ entry, onClose }: { entry: PlanEntry; onClose: () => void }
                     {meal.items.map((line) => choiceTitle({ kind: 'food', food_item_id: line.food_item_id, servings: line.servings }, foods.byId, meals.byId)).join(' · ')}
                 </Text>
             ) : null}
+
+            {entry.kind === 'workout' ? <WorkoutDetails workout={workout} session={session} /> : null}
 
             {entry.kind === 'food' ? (
                 <View className="flex-row items-center justify-between rounded-2xl bg-gray-100 dark:bg-gray-800 px-4 mb-4" style={{ height: 68 }}>
@@ -105,6 +118,7 @@ function EntryBody({ entry, onClose }: { entry: PlanEntry; onClose: () => void }
                 <Trash2 size={17} color={DANGER_COLOR} />
                 <Text className="text-base font-bold ml-2" style={{ color: DANGER_COLOR }}>Remove</Text>
             </SpringPressable>
+            {keepsLog ? <Text className="text-xs text-gray-500 dark:text-gray-400 text-center mt-2.5">It stays in your log as an activity.</Text> : null}
         </View>
     );
 }

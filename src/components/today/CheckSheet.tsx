@@ -9,7 +9,7 @@ import { SLOT_LABEL, type CheckStatus, type FoodSlot } from '../../types/domain'
 
 type Choice = CheckStatus | 'clear';
 
-function Tile({ Icon, label, hint, selected, disabled, onPress }: { Icon: LucideIcon; label: string; hint?: string; selected?: boolean; disabled?: boolean; onPress: () => void }) {
+export function Tile({ Icon, label, hint, selected, disabled, onPress }: { Icon: LucideIcon; label: string; hint?: string; selected?: boolean; disabled?: boolean; onPress: () => void }) {
     const { ink, success, gray } = useTheme();
     return (
         <SpringPressable

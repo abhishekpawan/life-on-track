@@ -1,14 +1,13 @@
 import React from 'react';
 import { Text, View } from 'react-native';
-import { Ellipsis, Plus } from '../ui/icons';
+import { Ellipsis } from '../ui/icons';
 import { SpringPressable } from '../ui/SpringPressable';
-import { CHIP_HEIGHT, EntryChip } from '../plan/EntryChip';
+import { EntryChip } from '../plan/EntryChip';
+import { DayRow } from './DayRow';
 import { useTheme } from '../../hooks/useTheme';
 import { entryTitle, isRemoved } from '../../utils/entries';
 import { formatDayLong } from '../../utils/date';
-import { SLOT_LABEL, type Day, type FoodItem, type FoodSlot, type Meal, type PlanEntry } from '../../types/domain';
-
-const LABEL_WIDTH = 76;
+import { SLOT_LABEL, type Day, type FoodItem, type FoodSlot, type Meal, type PlanEntry, type WorkoutSession, type Workout } from '../../types/domain';
 
 interface DayCardProps {
     day: Day;
@@ -21,16 +20,21 @@ interface DayCardProps {
     entries: PlanEntry[];
     foods: Map<string, FoodItem>;
     meals: Map<string, Meal>;
+    workouts: Map<string, Workout>;
+    /** The check-off of a planned workout-row entry. */
+    sessionOf: (planEntryId: string) => WorkoutSession | undefined;
     onAdd: (day: Day, slot: FoodSlot) => void;
+    onAddWorkout: (day: Day) => void;
     onEntry: (entry: PlanEntry) => void;
     onMenu: (day: Day) => void;
 }
 
-/** One day on Week: its name and date, a ⋯ menu, and a row per enabled slot with its entries as chips and a + to add. */
-export function DayCard({ day, isToday, isPast, slots, entries, foods, meals, onAdd, onEntry, onMenu }: DayCardProps) {
+/** One day on Week: its name and date, a ⋯ menu, a row per enabled slot and a Workout row, each with its entries as chips and a + to add. */
+export function DayCard({ day, isToday, isPast, slots, entries, foods, meals, workouts, sessionOf, onAdd, onAddWorkout, onEntry, onMenu }: DayCardProps) {
     const { ink, onInk, gray, isDarkMode } = useTheme();
     const [name, date] = formatDayLong(day).split(', ');
     const muted = isDarkMode ? gray[400] : gray[500];
+    const workoutEntries = entries.filter((entry) => entry.slot === 'workout');
 
     return (
         <View
@@ -61,38 +65,45 @@ export function DayCard({ day, isToday, isPast, slots, entries, foods, meals, on
             {slots.map((slot, index) => {
                 const inSlot = entries.filter((entry) => entry.slot === slot);
                 return (
-                    <View
+                    <DayRow
                         key={slot}
-                        className={`flex-row items-start py-3 border-gray-100 dark:border-gray-800 ${index === 0 ? 'mt-2.5' : ''}`}
-                        style={{ borderTopWidth: index === 0 ? 0 : 1 }}
+                        label={SLOT_LABEL[slot]}
+                        first={index === 0}
+                        count={inSlot.length}
+                        addLabel={`Add to ${SLOT_LABEL[slot].toLowerCase()} on ${name}`}
+                        onAdd={() => onAdd(day, slot)}
                     >
-                        <Text className="text-xs font-semibold text-gray-500 dark:text-gray-400" style={{ width: LABEL_WIDTH, paddingTop: 8 }}>
-                            {SLOT_LABEL[slot]}
-                        </Text>
-                        <View className="flex-1 flex-row flex-wrap" style={{ gap: 6 }}>
-                            {inSlot.map((entry) => (
-                                <EntryChip
-                                    key={entry.id}
-                                    kind={entry.kind}
-                                    title={entryTitle(entry, foods, meals)}
-                                    removed={isRemoved(entry, foods, meals)}
-                                    onPress={() => onEntry(entry)}
-                                />
-                            ))}
-                            <SpringPressable
-                                delayMs={0}
-                                onPress={() => onAdd(day, slot)}
-                                accessibilityLabel={`Add to ${SLOT_LABEL[slot].toLowerCase()} on ${name}`}
-                                className="flex-row items-center justify-center rounded-full border border-dashed border-gray-300 dark:border-gray-600"
-                                style={{ height: CHIP_HEIGHT, minWidth: CHIP_HEIGHT, paddingHorizontal: inSlot.length === 0 ? 12 : 0 }}
-                            >
-                                <Plus size={15} color={muted} />
-                                {inSlot.length === 0 ? <Text className="text-sm font-medium text-gray-500 dark:text-gray-400 ml-1">Add</Text> : null}
-                            </SpringPressable>
-                        </View>
-                    </View>
+                        {inSlot.map((entry) => (
+                            <EntryChip
+                                key={entry.id}
+                                kind={entry.kind}
+                                title={entryTitle(entry, foods, meals)}
+                                removed={isRemoved(entry, foods, meals)}
+                                onPress={() => onEntry(entry)}
+                            />
+                        ))}
+                    </DayRow>
                 );
             })}
+            <DayRow
+                label="Workout"
+                first={slots.length === 0}
+                count={workoutEntries.length}
+                emptyText={isPast ? 'Rest' : undefined}
+                addLabel={`Add a workout on ${name}`}
+                onAdd={() => onAddWorkout(day)}
+            >
+                {workoutEntries.map((entry) => (
+                    <EntryChip
+                        key={entry.id}
+                        kind={entry.kind}
+                        title={entryTitle(entry, foods, meals, workouts)}
+                        removed={isRemoved(entry, foods, meals, workouts)}
+                        status={sessionOf(entry.id)?.status}
+                        onPress={() => onEntry(entry)}
+                    />
+                ))}
+            </DayRow>
         </View>
     );
 }

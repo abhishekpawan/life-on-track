@@ -113,7 +113,7 @@ export default {
       package: 'com.novarex.lifeontrack',
       // Raise by one for every build installed over the last one (Android refuses a build that is not higher). `version` above
       // changes once per release (CHANGELOG.md says how).
-      versionCode: 1,
+      versionCode: 2,
       // Stops Android copying app data into Google/device backups (adb backup, cloud restore on another device).
       allowBackup: false,
       // Not used by the app; blocked so no library can add them back to the merged manifest.

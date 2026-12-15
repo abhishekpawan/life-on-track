@@ -3,7 +3,7 @@ import { Text, View } from 'react-native';
 import { CalendarPlus, Utensils, X } from '../ui/icons';
 import { SpringPressable } from '../ui/SpringPressable';
 import { EntryChip } from '../plan/EntryChip';
-import { CheckControl } from './CheckControl';
+import { CheckControl, slotCheckLabel } from './CheckControl';
 import { formatClock } from './clock';
 import type { SlotData } from './useTodayData';
 import { useTheme } from '../../hooks/useTheme';
@@ -67,7 +67,7 @@ export function SlotCard({ data, foods, meals, onCheck, onCheckLong, onPlan, onL
                     <Text className="text-lg font-bold text-gray-900 dark:text-white">{SLOT_LABEL[slot]}</Text>
                     {time ? <Text className="text-sm text-gray-500 dark:text-gray-400">{formatClock(time)}</Text> : null}
                 </View>
-                <CheckControl slot={slot} status={status} hasPlan={planned.length > 0} onPress={onCheck} onLongPress={onCheckLong} />
+                <CheckControl status={status} label={slotCheckLabel(slot, status, planned.length > 0)} onPress={onCheck} onLongPress={onCheckLong} />
             </View>
 
             {empty ? (
