@@ -1,10 +1,12 @@
 import React, { useState } from 'react';
 import { Keyboard, Text } from 'react-native';
 import { useSessionActions } from '../../hooks/data';
+import { catalogueEntry } from '../../data/catalogue';
 import { DANGER_COLOR } from '../../constants/tokens';
 import type { Exercise, LastNumbers, PlanEntry, SessionInput, SessionStatus, WorkoutItem, WorkoutSession } from '../../types/domain';
 import { formatDayShort } from '../../utils/date';
 import { hapticSuccess } from '../../utils/haptics';
+import { DemoSheet } from '../demo/DemoSheet';
 import { ConfirmSheet } from '../library/ConfirmSheet';
 import { EditorFrame } from '../library/EditorFrame';
 import { ElapsedClock } from './ElapsedClock';
@@ -53,6 +55,8 @@ export function SessionForm({ entry, title, items, exercisesById, session, lastO
 
     const [finishOpen, setFinishOpen] = useState(false);
     const [discardOpen, setDiscardOpen] = useState(false);
+    // The exercise whose demo is open; the id stays while the sheet slides away.
+    const [demo, setDemo] = useState<{ id: string; open: boolean } | null>(null);
     const [busy, setBusy] = useState(false);
     const [duration, setDuration] = useState('');
     const [durationTouched, setDurationTouched] = useState(false);
@@ -146,6 +150,7 @@ export function SessionForm({ entry, title, items, exercisesById, session, lastO
                         onConfirm={discard}
                         onCancel={() => setDiscardOpen(false)}
                     />
+                    <DemoSheet visible={demo?.open ?? false} catalogueId={demo?.id ?? null} where="session" onClose={() => setDemo((d) => d && { ...d, open: false })} />
                 </>
             }
         >
@@ -156,7 +161,9 @@ export function SessionForm({ entry, title, items, exercisesById, session, lastO
             )}
             {blocked ? <Text className="text-xs mb-3 mx-1" style={{ color: DANGER_COLOR }}>Fix the numbers marked in red to finish.</Text> : null}
             {rows.exercises.map((ex, exerciseIndex) => {
-                const facts = exerciseFacts(exercisesById.get(ex.exerciseId));
+                const exercise = exercisesById.get(ex.exerciseId);
+                const facts = exerciseFacts(exercise);
+                const demoId = catalogueEntry(exercise?.catalogue_id)?.id;
                 return (
                     <ExerciseSetCard
                         key={ex.exerciseId}
@@ -166,6 +173,7 @@ export function SessionForm({ entry, title, items, exercisesById, session, lastO
                         targetLine={targetLine(items.find((item) => item.exercise_id === ex.exerciseId), facts.measure)}
                         lastLine={lastLine(lastOf(ex.exerciseId), facts.measure)}
                         rows={ex.rows}
+                        onHowTo={demoId ? () => setDemo({ id: demoId, open: true }) : undefined}
                         onChange={(rowIndex, field, text) => rows.change(exerciseIndex, rowIndex, field, text)}
                         onToggle={(rowIndex) => rows.toggle(exerciseIndex, rowIndex)}
                         onAddSet={() => rows.add(exerciseIndex)}

@@ -23,7 +23,7 @@
 | `plan_entries` | day, slot (`breakfast` `lunch` `snacks` `dinner` `workout`), position, kind (`meal` `food` `note` `workout`) + its reference; `servings` only for `food` | insert / update / delete, copy functions |
 | `slot_checks` | day + food slot → `as_planned` / `swapped` / `skipped` | `set_slot_check` |
 | `eaten_entries` | day, food slot, reason `swap` (what replaced the plan) or `extra` (unplanned), kind + reference | `set_slot_check` (swaps); insert / delete (extras) |
-| `exercises` | name, kind, measure (`reps` `reps_weight` `time` `distance`), notes, catalogue_id (M4) | insert / update |
+| `exercises` | name, kind, measure (`reps` `reps_weight` `time` `distance`), notes, catalogue_id (M4: the bundled catalogue entry it shows as its demo, e.g. `ek-0042`; not a foreign key, the catalogue lives in the app) | insert / update |
 | `workouts` + `workout_exercises` | name, notes; exercises in order with targets (sets, reps, kg, seconds, metres, rest) | `save_workout` |
 | `workout_sessions` + `session_sets` | a planned workout checked off (one per plan entry) or an ad-hoc activity; status `done` / `partial` / `skipped`; sets | `save_session` |
 | `week_templates` + `template_entries` | a saved week (weekday 1–7 + slot + entry) | `save_week_as_template`, delete |

@@ -3,13 +3,19 @@ import { Keyboard, Text, View } from 'react-native';
 import { Trash2 } from '../ui/icons';
 import { SegmentedControl, type SegmentedOption } from '../ui/SegmentedControl';
 import { useExerciseActions, useExercises, useWorkouts } from '../../hooks/data';
+import { catalogue, catalogueEntry } from '../../data/catalogue';
 import { hapticSuccess } from '../../utils/haptics';
 import { EXERCISE_NAME_MAX, EXERCISE_NOTES_MAX } from '../../constants/limits';
 import type { Exercise, Measure } from '../../types/domain';
 import { ConfirmSheet } from './ConfirmSheet';
 import { DangerButton, EditorCard, FavouriteRow, FieldLabel, TextField } from './editorParts';
+import { CataloguePicker } from '../demo/CataloguePicker';
+import { DemoSheet } from '../demo/DemoSheet';
 import { EditorFrame } from './EditorFrame';
-import { exerciseDraftFrom, exerciseDraftToInput, sameExerciseDraft, type ExerciseDraft } from './exerciseDraft';
+import { ExerciseDemoCard } from './ExerciseDemoCard';
+import {
+    applyCataloguePick, exerciseDraftFrom, exerciseDraftToInput, sameExerciseDraft, takenCatalogueIds, type ExerciseDraft,
+} from './exerciseDraft';
 import { KindChips } from './KindChips';
 
 export type ExerciseEditorProps = {
@@ -42,7 +48,7 @@ export function ExerciseEditor(props: ExerciseEditorProps) {
 }
 
 function ExerciseEditorBody({ exerciseId, initialName, from, onSaved, onClose }: ExerciseEditorProps) {
-    const { byId } = useExercises();
+    const { byId, live } = useExercises();
     const { live: liveWorkouts } = useWorkouts();
     const actions = useExerciseActions();
     const exercise = exerciseId ? byId.get(exerciseId) : undefined;
@@ -52,6 +58,8 @@ function ExerciseEditorBody({ exerciseId, initialName, from, onSaved, onClose }:
     const [busy, setBusy] = useState(false);
     const [discardOpen, setDiscardOpen] = useState(false);
     const [deleteOpen, setDeleteOpen] = useState(false);
+    const [pickerOpen, setPickerOpen] = useState(false);
+    const [howOpen, setHowOpen] = useState(false);
 
     const set = (patch: Partial<ExerciseDraft>) => setDraft((d) => ({ ...d, ...patch }));
     const input = exerciseDraftToInput(draft);
@@ -59,6 +67,19 @@ function ExerciseEditorBody({ exerciseId, initialName, from, onSaved, onClose }:
     const canSave = input != null && (exerciseId == null || dirty);
     const usedIn = exerciseId ? liveWorkouts.filter((w) => w.items.some((item) => item.exercise_id === exerciseId)).length : 0;
     const usedText = `Used in ${usedIn} ${usedIn === 1 ? 'workout' : 'workouts'}.`;
+
+    // A link whose entry has left the catalogue counts as no link here (the id stays until the user removes or replaces it).
+    const linked = catalogueEntry(draft.catalogueId);
+    const demoCard = (
+        <ExerciseDemoCard
+            isNew={exerciseId == null}
+            catalogueId={linked?.id ?? null}
+            catalogueSize={catalogue().length}
+            onOpenPicker={() => setPickerOpen(true)}
+            onHowTo={() => setHowOpen(true)}
+            onRemove={() => set({ catalogueId: null })}
+        />
+    );
 
     const onBack = () => {
         if (deleteOpen) return setDeleteOpen(false);
@@ -124,9 +145,20 @@ function ExerciseEditorBody({ exerciseId, initialName, from, onSaved, onClose }:
                         onConfirm={remove}
                         onCancel={() => setDeleteOpen(false)}
                     />
+                    <CataloguePicker
+                        visible={pickerOpen}
+                        takenIds={takenCatalogueIds(live, exerciseId)}
+                        onPick={(entry) => {
+                            setDraft((d) => applyCataloguePick(d, entry, exerciseId == null, catalogueEntry(d.catalogueId)?.name));
+                            setPickerOpen(false);
+                        }}
+                        onClose={() => setPickerOpen(false)}
+                    />
+                    <DemoSheet visible={howOpen} catalogueId={draft.catalogueId} where="editor" onClose={() => setHowOpen(false)} />
                 </>
             }
         >
+            {exerciseId == null ? demoCard : null}
             <EditorCard>
                 <TextField
                     label="Name"
@@ -165,6 +197,8 @@ function ExerciseEditorBody({ exerciseId, initialName, from, onSaved, onClose }:
                     last
                 />
             </EditorCard>
+
+            {exerciseId != null ? demoCard : null}
 
             {exerciseId ? <DangerButton label="Delete exercise" Icon={Trash2} onPress={() => setDeleteOpen(true)} /> : null}
         </EditorFrame>

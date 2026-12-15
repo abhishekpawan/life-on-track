@@ -1,5 +1,5 @@
 import { EXERCISE_NAME_MAX, EXERCISE_NOTES_MAX } from '../../constants/limits';
-import type { Exercise, ExerciseInput, ExerciseKind, Measure } from '../../types/domain';
+import type { CatalogueExercise, Exercise, ExerciseInput, ExerciseKind, Measure } from '../../types/domain';
 
 /** What the exercise editor holds while typing. */
 export type ExerciseDraft = { name: string; kind: ExerciseKind; measure: Measure; notes: string; favourite: boolean; catalogueId: string | null };
@@ -32,4 +32,25 @@ export function sameExerciseDraft(a: ExerciseDraft, b: ExerciseDraft): boolean {
         a.favourite === b.favourite &&
         a.catalogueId === b.catalogueId
     );
+}
+
+/**
+ * What picking a catalogue entry changes in the draft. An existing exercise only gets the link (its name, type and measure
+ * are the user's). A new one takes the entry's name, type and measure too, unless it is linked already and its name was typed
+ * by hand (it is not empty and differs from the linked entry's name): then only the link changes. `linkedName` is the name of
+ * the entry the draft is linked to now, or undefined when there is no link (or the entry left the catalogue).
+ */
+export function applyCataloguePick(draft: ExerciseDraft, entry: CatalogueExercise, isNew: boolean, linkedName: string | undefined): ExerciseDraft {
+    if (!isNew) return { ...draft, catalogueId: entry.id };
+    const name = draft.name.trim();
+    const typedByHand = linkedName != null && name !== '' && name !== linkedName;
+    if (typedByHand) return { ...draft, catalogueId: entry.id };
+    return { ...draft, name: entry.name, kind: entry.kind, measure: entry.measure, catalogueId: entry.id };
+}
+
+/** The catalogue ids already linked to a live exercise other than `exerciseId` (the picker marks those "Added"). */
+export function takenCatalogueIds(live: Exercise[], exerciseId: string | null): Set<string> {
+    const taken = new Set<string>();
+    for (const exercise of live) if (exercise.id !== exerciseId && exercise.catalogue_id) taken.add(exercise.catalogue_id);
+    return taken;
 }

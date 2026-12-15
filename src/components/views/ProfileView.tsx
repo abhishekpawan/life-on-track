@@ -1,8 +1,9 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { Alert, Text, View } from 'react-native';
 import { LogOut } from '../ui/icons';
 import { Avatar } from '../ui/Avatar';
 import { SettingsPage } from '../ui/SettingsPage';
+import { CreditsSection, CreditsSheet } from '../profile/CreditsSection';
 import { MealSlotsSection } from '../profile/MealSlotsSection';
 import { RemindersSection } from '../profile/RemindersSection';
 import { SettingsGroup, SettingsRow, SettingsSectionLabel } from '../ui/SettingsRows';
@@ -14,7 +15,7 @@ import { appVersionLabel } from '../../utils/appVersion';
 import { CARD_SHADOW } from '../../constants/tokens';
 
 /**
- * Profile, opened from the avatar button on Today: who is signed in, the meal slots, the reminders, Sign out and the app
+ * Profile, opened from the avatar button on Today: who is signed in, the meal slots, the reminders, the credits, Sign out and the app
  * version. (Appearance follows the phone, so there is nothing to set.)
  */
 export default function ProfileView({ onBack }: { onBack: () => void }) {
@@ -23,6 +24,7 @@ export default function ProfileView({ onBack }: { onBack: () => void }) {
     const { isDarkMode } = useTheme();
     const email = accountEmail(user);
     const fullName: string | undefined = user?.user_metadata?.full_name;
+    const [creditsOpen, setCreditsOpen] = useState(false);
 
     const handleSignOut = () => {
         Alert.alert('Sign out?', 'Your plans stay saved to your account. Sign in again any time to see them.', [
@@ -39,7 +41,7 @@ export default function ProfileView({ onBack }: { onBack: () => void }) {
     };
 
     return (
-        <SettingsPage title="Profile" onBack={onBack}>
+        <SettingsPage title="Profile" onBack={onBack} after={<CreditsSheet visible={creditsOpen} onClose={() => setCreditsOpen(false)} />}>
             <View
                 className="bg-white dark:bg-gray-900 rounded-[24px] border border-gray-200 dark:border-gray-800 p-4 mb-6 flex-row items-center"
                 style={!isDarkMode ? CARD_SHADOW : undefined}
@@ -55,6 +57,7 @@ export default function ProfileView({ onBack }: { onBack: () => void }) {
 
             <MealSlotsSection />
             <RemindersSection />
+            <CreditsSection onOpen={() => setCreditsOpen(true)} />
 
             <SettingsSectionLabel>Account</SettingsSectionLabel>
             <SettingsGroup>
