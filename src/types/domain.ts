@@ -109,6 +109,8 @@ export type ExerciseInput = {
     measure: Measure;
     notes: string | null;
     is_favourite: boolean;
+    /** The catalogue entry whose drawings and steps it shows (M4), or null. */
+    catalogue_id: string | null;
 };
 
 /**
@@ -236,3 +238,22 @@ export type ReminderType = 'slots' | 'plan_week' | 'workout';
 
 /** One local notification the app wants scheduled. `id` is stable for the same reminder (e.g. "slot:2026-12-15:lunch"). */
 export type PlannedReminder = { id: string; type: ReminderType; day: Day; at: Date; title: string; body: string };
+
+// ------------------------------------------------------------------------------------------------------------------------
+// M4: exercise demos (docs/spec/m4-contract.md)
+// ------------------------------------------------------------------------------------------------------------------------
+
+/**
+ * One exercise of the bundled catalogue (Everkinetic, CC BY-SA 4.0): its steps and two drawings (start and end position) that
+ * loop as its demo. `id` ("ek-0042") is what `exercises.catalogue_id` stores. Muscles and equipment are lower-case words.
+ */
+export type CatalogueExercise = {
+    id: string;
+    name: string;
+    kind: ExerciseKind;
+    measure: Measure;
+    primary: string[];
+    secondary: string[];
+    equipment: string[];
+    steps: string[];
+};

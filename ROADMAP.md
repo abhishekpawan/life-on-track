@@ -9,7 +9,7 @@ Scope and screens: `docs/spec/product-spec.md`.
 | M1 Food | Food items, meals, Week planner with copy and templates, picker, Today check-off, unplanned food, slot settings | Built 2026-12-14, installed on the phone, owner testing (checked on the phone: add food, plan it, one-tap tick, long-press sheet, Back closes sheets; not yet: meal editor, copy/templates, swaps, dark mode) | [product-spec](./docs/spec/product-spec.md), [data-model](./docs/spec/data-model.md) |
 | M2 Exercise | Exercises, workouts, workout row in Week, workout card and session screen in Today, ad-hoc activity | Built 2026-12-15 (build 0.1.0 (2)), owner testing on the phone | [m2-contract](./docs/spec/m2-contract.md), [product-spec](./docs/spec/product-spec.md) |
 | M3 Progress and reminders | Progress tab, local reminders with switches | Built 2026-12-15 (build 0.1.0 (3)), owner testing on the phone | [m3-contract](./docs/spec/m3-contract.md), [product-spec](./docs/spec/product-spec.md) |
-| M4 Exercise demos | Exercise catalogue with step-by-step instructions and a looping offline demo | Planned | [product-spec](./docs/spec/product-spec.md) |
+| M4 Exercise demos | Exercise catalogue with step-by-step instructions and a looping offline demo | In Progress (contract 2026-12-15; source Everkinetic, CC BY-SA 4.0) | [m4-contract](./docs/spec/m4-contract.md), [product-spec](./docs/spec/product-spec.md) |
 | Later | Home-screen widget, grocery list, AI nutrition fill, body weight, water | Not Started | |
 
 Cross-cutting docs: [logging](./docs/logging/logging-spec.md), [analytics](./docs/analytics/analytics-spec.md) (off).
@@ -24,5 +24,5 @@ Cross-cutting docs: [logging](./docs/logging/logging-spec.md), [analytics](./doc
 - Delete the old app's four unused OAuth clients in Google Cloud project `life-on-track-498817` (needs the browser extension on the PC; only the two "Life on Track 2026" clients are in use). Optional: rotate the web client secret (it appeared in one session's tool output) and push it with `supabase config push`.
 - Copy the upload keystore and the three `LIFEONTRACK_UPLOAD_*` lines to the Mac (`scp pc:C:/Users/USER/keys/lifeontrack-upload.jks ~/keys/`).
 - Small clean-up: two copies of `useKeyboardHeight` become one shared hook (in M2 stage A).
-- M4 (exercise demos): check licences before choosing a source (free-exercise-db is the first candidate).
+- M4 licence check done 2026-12-15: Everkinetic (CC BY-SA 4.0, drawings and steps) chosen by the owner; free-exercise-db's photos are not cleared (its issue 13), so it is not used.
 

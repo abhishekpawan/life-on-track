@@ -37,7 +37,7 @@ export type AnalyticsEvents = {
     slot_checked: { slot: FoodSlot; status: CheckStatus | 'cleared'; when: 'today' | 'past' };
     extra_added: { kind: FoodEntryKind; slot: FoodSlot };
     // G. Exercise (library, workout row of the plan, sessions)
-    exercise_saved: { op: 'create' | 'edit'; measure: Measure; from: 'library' | 'picker' };
+    exercise_saved: { op: 'create' | 'edit'; measure: Measure; from: 'library' | 'picker'; catalogue: boolean };
     exercise_removed: undefined;
     workout_saved: { op: 'create' | 'edit'; exercises: number; from: 'library' | 'picker' };
     workout_removed: undefined;

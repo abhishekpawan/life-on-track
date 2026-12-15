@@ -10,6 +10,7 @@ function fields(input: ExerciseInput) {
         measure: input.measure,
         notes: input.notes?.trim() || null,
         is_favourite: input.is_favourite,
+        catalogue_id: input.catalogue_id,
     };
 }
 

@@ -40,7 +40,7 @@
 | `template_deleted` | A template was deleted | none |
 | `slot_checked` | A food slot was checked, changed or cleared on Today (or a past day) | `slot` (`breakfast`, `lunch`, `snacks` or `dinner`), `status` (`as_planned`, `swapped`, `skipped` or `cleared`), `when` (`today` or `past`) |
 | `extra_added` | Something eaten that was not planned was logged | `kind` (`meal`, `food` or `note`), `slot` (`breakfast`, `lunch`, `snacks` or `dinner`) |
-| `exercise_saved` | An exercise was created or edited | `op` (`create` or `edit`), `measure` (`reps`, `reps_weight`, `time` or `distance`), `from` (`library` or `picker`) |
+| `exercise_saved` | An exercise was created or edited | `op` (`create` or `edit`), `measure` (`reps`, `reps_weight`, `time` or `distance`), `from` (`library` or `picker`), `catalogue` (it is linked to a catalogue demo) |
 | `exercise_removed` | An exercise was removed (soft delete) | none |
 | `workout_saved` | A workout was created or edited | `op` (`create` or `edit`), `exercises` (exercises in it), `from` (`library` or `picker`) |
 | `workout_removed` | A workout was removed (soft delete) | none |

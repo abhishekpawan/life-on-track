@@ -35,7 +35,7 @@ export function useExerciseActions(): {
                 run: () => (id ? updateExercise(id, input) : createExercise(input)),
                 failMessage: "Couldn't save the exercise. Try again.",
                 onError: (error) => log.error('exercise.save.failed', 'Saving an exercise failed', { op, error }),
-                onSuccess: () => track('exercise_saved', { op, measure: input.measure, from }),
+                onSuccess: () => track('exercise_saved', { op, measure: input.measure, from, catalogue: input.catalogue_id != null }),
             });
         },
         setFavourite: async (id, on) => {
