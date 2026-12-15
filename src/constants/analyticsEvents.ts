@@ -49,6 +49,7 @@ export type AnalyticsEvents = {
     activity_removed: undefined;
     // H. Reminders (Progress has no events of its own: its screen view is enough)
     reminder_changed: { type: ReminderType; on: boolean };
+    notification_permission: { granted: boolean };
     reminder_opened: { type: ReminderType };
 };
 

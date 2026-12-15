@@ -2,6 +2,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { queryClient, queryPersister } from './queryClient';
 import { ANALYTICS_OFF_KEY } from './analytics';
 import { log } from './log';
+import { cancelReminders } from './notifications';
 
 /** Sign-out's last step: forgets everything the phone kept about the account (each part is best effort and never throws). */
 export async function clearLocalAccountData(): Promise<void> {
@@ -24,5 +25,12 @@ export async function clearLocalAccountData(): Promise<void> {
     await queryPersister.removeClient();
   } catch (queryErr) {
     log.warn('auth.signout.failed', 'Could not clear the data cache on sign-out', { step: 'cache', error: queryErr });
+  }
+
+  // The next person to sign in on this phone must not get this account's reminders.
+  try {
+    await cancelReminders();
+  } catch (reminderErr) {
+    log.warn('auth.signout.failed', 'Could not cancel the scheduled reminders on sign-out', { step: 'reminders', error: reminderErr });
   }
 }

@@ -51,6 +51,7 @@
 | `activity_logged` | Something done without a plan was logged on Today | `kind` (`workout` or `exercise`), `has_duration` (a duration was entered) |
 | `activity_removed` | A logged activity was removed | none |
 | `reminder_changed` | Profile: a reminder switch was saved | `type` (`slots`, `plan_week` or `workout`), `on` |
+| `notification_permission` | The phone's "allow notifications" question was answered (asked when a reminder is first switched on) | `granted` |
 | `reminder_opened` | A reminder was tapped and opened the app | `type` (`slots`, `plan_week` or `workout`) |
 
 ## Never tracked

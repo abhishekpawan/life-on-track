@@ -26,20 +26,22 @@ Android build settings come from React Native itself (see `docs/release/build.md
 
 ```
 app/                    expo-router routes: _layout.tsx (providers, auth guard, splash), index.tsx (the app), auth/login.tsx
-src/components/App.tsx  the signed-in app: tabs and the Profile overlay, switched by state
+src/components/App.tsx  the signed-in app: four tabs and the Profile overlay, switched by state; ReminderSync and useReminderTaps
 src/components/nav/     TabBar, TabPane (freeze), OverlayHost (sheet-over-bar layer), tabBarInset, ScreenHeader, ProfileButton
-src/components/views/   TodayView, WeekView, LibraryView, ProfileView
+src/components/views/   TodayView, WeekView, ProgressView, LibraryView, ProfileView
+src/components/progress/ Progress tab parts (ThisWeekCard, WeeksChart, MonthCalendar, useProgressScreen, ...)
+src/components/reminders/ ReminderSync (renders nothing) and useReminderSync: the phone's scheduled reminders
 src/components/ui/      BottomSheet, SpringPressable, YinYang, EmptyState, Skeleton (the auth loader), SettingsPage and rows,
                         Avatar, OfflineBanner, UndoBar, SegmentedControl, AppErrorBoundary, ThemedStatusBar, icons.ts
 src/components/auth/    GoogleSignInButton
 src/hooks/              useAuth, useBusy, useTheme, useToday, useAppBackHandler, useKeyboardHeight, useSpringPress, useScreenTracking, useAnalyticsSession, ...
 src/hooks/data/         query and action hooks of the data (keys, invalidate, useAction, useSettings, useFood, useMeals, usePlan, useExercises, useWorkouts, useSessions, useSessionActions, ...)
-src/services/           plain async functions over the Supabase client, one file per area (settings, foodItems, meals, plan, checks, exercises, workouts, sessions)
-src/lib/                supabase, queryClient, log, errorText, appError, analytics, authFlows, googleAuth, savedLogin,
+src/services/           plain async functions over the Supabase client, one file per area (settings, foodItems, meals, plan, checks, exercises, workouts, sessions, progress)
+src/lib/                supabase, queryClient, log, errorText, appError, analytics, notifications (expo-notifications), authFlows, googleAuth, savedLogin,
                         clearLocalAccountData, crashHandlers, fetchWithTimeout, requestId
 src/constants/          analyticsEvents, limits (mirrors database checks), sheet, tokens
 src/theme/fonts/        Nunito wrappers for Text and TextInput
-src/utils/              date (Day helpers), entries, nutrition, format, exercise (durations, targets, sets as text; planned sets), parseNumber, feedback (showError), offline (requireOnline), haptics, springAnimation, timeout, appVersion, hiddenView
+src/utils/              date (Day helpers), entries, nutrition, format, exercise (durations, targets, sets as text; planned sets), progress (day and week summaries, streak, month grid), reminders (which notifications to schedule), parseNumber, feedback (showError), offline (requireOnline), haptics, springAnimation, timeout, appVersion, hiddenView
 src/types/domain.ts     the app's own types over the generated rows (Day, FoodSlot, Meal, PlanEntry, FoodChoice, ...)
 src/types/database.ts   generated Supabase types (regenerate after each migration)
 plugins/                withReleaseSigning.js
@@ -67,7 +69,8 @@ Active only on the route `/` (the login screen answers Back itself). A sheet or 
 
 - **Services and hooks (M1, M2).** `src/services/*.ts` are plain async functions (one file per area; `paging.ts` reads a whole table in pages of 1000; `choice.ts` turns a `FoodChoice` (`choiceFields`) or a `PlanChoice` (`planChoiceFields`, adds the workout) into columns; `sessions.ts` also holds `lastNumbers`, the "last time" read) that throw the Supabase error (it has `code`) or a `codedError`. `src/hooks/data/` has the react-query hooks: reads `useSettings`, `useFoodItems`, `useMeals`, `useWeekPlan(monday)`, `useWeekChecks(monday)`, `useTemplates`, and for exercise `useExercises`, `useWorkouts`, `useWeekSessions(monday)`, `useLastNumbers(ids, before)` (keys `[root, uid, ...]` in `keys.ts`, `staleTime` 60 s, enabled only when signed in) and the actions `useSettingsActions`, `useFoodActions`, `useMealActions`, `usePlanActions`, `useCheckActions`, `useExerciseActions`, `useWorkoutActions`, `useSessionActions`. Every action goes through `useAction`: `requireOnline` -> `runBusy(service call + invalidate the affected roots and await the refetch of the active queries)` -> analytics -> result; on failure it logs through the caller's literal `log.error`, shows `showError(...)` (`utils/feedback.ts`) and returns null/false; a name that already exists (23505) is only shown. Dates are `Day` strings from local dates (`utils/date.ts`); `useToday()` re-renders at local midnight and on return to the foreground.
 - **react-query** (`src/lib/queryClient.ts`): one retry, `gcTime` infinite, online state from NetInfo. Every failed load logs `data.load.failed` with the query's first key part as `op`.
-- **Persistence:** the cache is saved to AsyncStorage (`lifeontrack-query-cache`, throttled 1 s) and restored at launch, so screens show the last data at once. Only successful queries whose key root is in `PERSISTED_QUERY_ROOTS` are saved (`settings, food-items, meals, plan, checks, exercises, workouts, sessions, templates`), and lists over 3000 rows are skipped (Android reads back about 2 MB per value at most). The M1 queries above all persist. The saved copy never expires by age; `PERSIST_BUSTER` (`<app version>-<shape version>`) discards it when the version changes: **bump `PERSIST_SHAPE_VERSION` when the shape of a saved query changes** during development. Sign-out removes it.
+- **Progress and reminders (M3).** `useProgressRange(from, to)` reads one range (plan, checks, eaten entries, sessions without sets; at most 100 days) under `['progress', uid, from, to]` and summarises it per day with the pure `utils/progress.ts`. No action invalidates `progress`: the tab refetches its two ranges (63 days of weeks, the shown month) when it is shown, so actions elsewhere stay fast. Reminders are local notifications (`lib/notifications.ts`, channel `reminders`): `ReminderSync` plans the next 7 days with the pure `utils/reminders.ts` from settings, this and next week's plan, this week's checks and sessions, about 1 s after they change and on return to the foreground, and replaces the scheduled set only when it differs (cancel all, then schedule). It never plans from data that has not loaded and does nothing without the permission. `useReminderTaps` opens Today or Week from a tapped reminder; sign-out cancels them all.
+- **Persistence:** the cache is saved to AsyncStorage (`lifeontrack-query-cache`, throttled 1 s) and restored at launch, so screens show the last data at once. Only successful queries whose key root is in `PERSISTED_QUERY_ROOTS` are saved (`settings, food-items, meals, plan, checks, exercises, workouts, sessions, templates, progress`), and lists over 3000 rows are skipped (Android reads back about 2 MB per value at most). The M1 queries above all persist. The saved copy never expires by age; `PERSIST_BUSTER` (`<app version>-<shape version>`) discards it when the version changes: **bump `PERSIST_SHAPE_VERSION` when the shape of a saved query changes** during development. Sign-out removes it.
 - **Offline:** reads come from the saved cache; **saving needs a connection**. A change calls `requireOnline('<what>')` (`src/utils/offline.ts`) first: offline it shows an alert, sends `offline_blocked` and returns false. No write queue.
 - **`runBusy`** (`useBusy`): wraps the server call of an action that changes data. A full-screen touch shield goes up at once (and swallows Back), a spinner after 120 ms, kept at least 400 ms. Errors are re-thrown; keep your own `try/catch`. `hold()` raises the shield before the server call when an animation comes first. Not for reads, and not where a screen has its own progress UI.
 
@@ -91,7 +94,6 @@ No source file over 300 lines in `src/` or `app/` (except `src/types/database.ts
 
 - **`requestId` is not sent to the server yet.** `src/lib/requestId.ts` and the `request_id` column exist, but no server function exists and `fetchWithTimeout` sets no `x-request-id` header, so log rows have none. Wire it in with the first server function.
 - **`useSpringPress` writes `optionsRef.current = options` during render**, kept from FridgeOwl. It works with the compiler today; the clean fix is to update the ref in an effect.
-- `PERSISTED_QUERY_ROOTS` still names `exercises`, `workouts` and `sessions`, which M2 adds.
 - The Supabase client is created without the generated `Database` type, so rows come back untyped; each service casts to `src/types/domain.ts` in one place.
 - The "Share usage data" switch has no screen; analytics is off anyway.
 - A failed load merges with an earlier different failed load within 10 minutes in `app_logs` (see the logging spec).
