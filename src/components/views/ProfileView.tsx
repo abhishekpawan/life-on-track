@@ -4,6 +4,7 @@ import { LogOut } from '../ui/icons';
 import { Avatar } from '../ui/Avatar';
 import { SettingsPage } from '../ui/SettingsPage';
 import { MealSlotsSection } from '../profile/MealSlotsSection';
+import { RemindersSection } from '../profile/RemindersSection';
 import { SettingsGroup, SettingsRow, SettingsSectionLabel } from '../ui/SettingsRows';
 import { useAuth } from '../../hooks/useAuth';
 import { useBusy } from '../../hooks/useBusy';
@@ -13,8 +14,8 @@ import { appVersionLabel } from '../../utils/appVersion';
 import { CARD_SHADOW } from '../../constants/tokens';
 
 /**
- * Profile, opened from the avatar button on Today: who is signed in, Sign out, and the app version. (Appearance follows the
- * phone, so there is nothing to set. The slot switches and reminders come with M1 and M3.)
+ * Profile, opened from the avatar button on Today: who is signed in, the meal slots, the reminders, Sign out and the app
+ * version. (Appearance follows the phone, so there is nothing to set.)
  */
 export default function ProfileView({ onBack }: { onBack: () => void }) {
     const { user, signOut } = useAuth();
@@ -53,6 +54,7 @@ export default function ProfileView({ onBack }: { onBack: () => void }) {
             </View>
 
             <MealSlotsSection />
+            <RemindersSection />
 
             <SettingsSectionLabel>Account</SettingsSectionLabel>
             <SettingsGroup>

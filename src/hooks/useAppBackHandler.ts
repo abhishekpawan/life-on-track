@@ -12,7 +12,7 @@ interface Args {
 }
 
 /**
- * The hardware Back button across App's screens: an open overlay (Profile) closes first, then Week and Library go back to
+ * The hardware Back button across App's screens: an open overlay (Profile) closes first, then Week, Progress and Library go back to
  * Today, and on Today "press back again to exit".
  */
 export function useAppBackHandler({ tab, overlay, active, setTab, setOverlay }: Args) {

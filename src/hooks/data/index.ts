@@ -11,3 +11,4 @@ export { useExercises, useExerciseActions } from './useExercises';
 export { useWorkouts, useWorkoutActions } from './useWorkouts';
 export { useWeekSessions, useLastNumbers } from './useSessions';
 export { useSessionActions } from './useSessionActions';
+export { useProgressRange } from './useProgress';

@@ -179,6 +179,13 @@ export default {
         },
       ],
       ['@react-native-google-signin/google-signin', { iosUrlScheme: googleIosUrlScheme }],
+      [
+        // Local reminders only (M3): no push, no Firebase. The small icon is the white yin-yang (scripts/generate-icons.cjs);
+        // Android tints it with `color`. The library adds POST_NOTIFICATIONS and RECEIVE_BOOT_COMPLETED (scheduled
+        // reminders survive a restart); no exact-alarm permission, so a reminder may come a few minutes late.
+        'expo-notifications',
+        { icon: './assets/notification-icon.png', color: '#0A0A0A', enableRemoteNotifications: false },
+      ],
       withBuildOptimizations,
       withMinimumPodDeploymentTarget,
       // Release builds signed with the upload key from ~/.gradle/gradle.properties (debug key if it isn't set).

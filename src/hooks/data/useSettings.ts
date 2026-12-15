@@ -3,7 +3,7 @@ import { useAuth } from '../useAuth';
 import { log } from '../../lib/log';
 import { track } from '../../lib/analytics';
 import { getSettings, updateSettings } from '../../services/settings';
-import { FOOD_SLOTS, type FoodSlot, type SettingsPatch, type UserSettings } from '../../types/domain';
+import { FOOD_SLOTS, type FoodSlot, type ReminderType, type SettingsPatch, type UserSettings } from '../../types/domain';
 import { keys, STALE_MS } from './keys';
 import { useAction } from './useAction';
 
@@ -19,19 +19,39 @@ export function useSettings(): { settings: UserSettings | undefined; enabledSlot
     return { settings, enabledSlots, isLoading: !!uid && query.isPending };
 }
 
+/** What a patch changes: the failure log's `which`. */
+function patchKind(patch: SettingsPatch): 'slots' | 'slot_time' | 'reminder' | 'reminder_time' {
+    if (patch.slots_enabled) return 'slots';
+    if (patch.remind_slots !== undefined || patch.remind_plan_week !== undefined || patch.remind_workout !== undefined) return 'reminder';
+    if (patch.workout_reminder_time !== undefined) return 'reminder_time';
+    return 'slot_time';
+}
+
+/** The reminder switch a patch turns on or off, if any (one switch per patch). */
+function reminderSwitch(patch: SettingsPatch): { type: ReminderType; on: boolean } | null {
+    if (patch.remind_slots !== undefined) return { type: 'slots', on: patch.remind_slots };
+    if (patch.remind_plan_week !== undefined) return { type: 'plan_week', on: patch.remind_plan_week };
+    if (patch.remind_workout !== undefined) return { type: 'workout', on: patch.remind_workout };
+    return null;
+}
+
+/** Saves Profile's settings: the meal slots and their times (M1), the reminder switches and the workout reminder time (M3). */
 export function useSettingsActions(): { update: (patch: SettingsPatch) => Promise<boolean> } {
     const act = useAction();
     return {
         update: async (patch) => {
-            const which = patch.slots_enabled ? 'slots' : 'slot_time';
+            const which = patchKind(patch);
+            const reminders = which === 'reminder' || which === 'reminder_time';
             const result = await act({
-                what: 'Saving your meal slots',
+                what: reminders ? 'Saving your reminders' : 'Saving your meal slots',
                 roots: ['settings'],
                 run: () => updateSettings(patch),
-                failMessage: "Couldn't save your meal slots. Try again.",
-                onError: (error) => log.error('settings.save.failed', 'Saving the meal slots failed', { which, error }),
+                failMessage: reminders ? "Couldn't save your reminders. Try again." : "Couldn't save your meal slots. Try again.",
+                onError: (error) => log.error('settings.save.failed', 'Saving the settings failed', { which, error }),
                 onSuccess: () => {
                     if (patch.slots_enabled) track('slots_changed', { enabled: patch.slots_enabled.length });
+                    const change = reminderSwitch(patch);
+                    if (change) track('reminder_changed', change);
                 },
             });
             return result !== null;

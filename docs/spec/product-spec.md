@@ -1,6 +1,6 @@
 # Life on Track: product spec
 
-**Last updated:** 2026-12-14 (first version, scope agreed with Abhishek)
+**Last updated:** 2026-12-15 (M3 detail: Progress terms, reminder window)
 
 A personal Android app (React Native, Expo) to plan meals and workouts a week ahead and tick them off day by day.
 Built for one user (Abhishek), installed directly (no Play Store yet), on FridgeOwl's engineering standards so that
@@ -33,7 +33,7 @@ Food and exercise use the same four steps, so they share one planner and one che
 
 ## 3. Screens
 
-Bottom tab bar: **Today**, **Week**, **Library** (and **Progress** from M3). Profile opens from an avatar button at the top
+Bottom tab bar: **Today**, **Week**, **Progress** (from M3), **Library**. Profile opens from an avatar button at the top
 right of Today, as FridgeOwl's dashboard does. Screens switch by state in `src/components/App.tsx` (FridgeOwl's navigation),
 hidden tabs stay mounted and frozen.
 
@@ -86,14 +86,18 @@ hidden tabs stay mounted and frozen.
   Partly. **+ Log activity**: an exercise or workout done without a plan, with duration.
 
 ### Progress (M3)
-- This week and last 8 weeks: % of planned slots followed (as planned or swapped counts as tracked; as planned counts as on
-  plan), workouts done of planned. Streak of days fully on track. A month calendar coloured by day result. Weekly kcal and
-  protein averages when values exist.
+- A fourth tab, between Week and Library. **Followed** = a planned meal slot checked *as planned* or *swapped*, a planned
+  workout done or partly; **on plan** = as planned only. A day is **on track** when everything planned was followed.
+- This week so far: % followed and % on plan, workouts done of planned, the streak of days on track, kcal and protein a day
+  when values exist. The last 9 weeks as bars (as planned and swapped). A month calendar coloured by day result (on track,
+  partly, missed), back up to 12 months. Detail: `docs/spec/m3-contract.md`.
 
 ### Reminders (M3, local notifications on the phone, no server push)
 - After each enabled slot's time + 90 min, if that slot is not checked: "How did lunch go?". Tap opens Today.
-- Sunday 19:00, if next week has fewer than half its slots planned: "Plan next week".
+- Sunday 19:00, if next week has fewer than half its slots planned: "Plan next week". Tap opens Week.
 - On a day with a planned workout, at a chosen time: "Today: Push day". Each type has its own switch in Profile.
+- The app schedules the next 7 days each time it opens or the data changes; the first switch turned on asks for the
+  notification permission.
 
 ## 4. Milestones
 

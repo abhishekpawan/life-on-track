@@ -1,6 +1,6 @@
 # Logging spec: what we log and why
 
-**Last updated:** 2026-12-14
+**Last updated:** 2026-12-15
 
 **Status:** built and live (migrations 001 and 005, applied to the "Life on Track" project). The app writes to `app_logs` through `log_event`; the nightly clean-up job runs. There are no edge functions, no alerts and no archive: this is the app's own failure log only. Product analytics is separate (`docs/analytics/analytics-spec.md`).
 
@@ -53,10 +53,10 @@ One row in `public.app_logs`. No client can read or write the table; the app wri
 | Crash | `app.unhandled_rejection` | error | An unhandled promise rejection (`stack`) |
 | Auth | `auth.session.failed` | warn | Start-up session check (`step` `check`, `get`, `cache`). `useAuth.tsx` |
 | Auth | `auth.signin.failed` | warn | Supabase rejected the Google token, or Google sign-in threw; also `step` `google_reset` (clearing the previous Google account failed). `authFlows.ts`, `googleAuth.ts` |
-| Auth | `auth.signout.failed` | warn | `step` `signout`, `google`, `google_fallback`, `storage`, `cache`. `authFlows.ts`, `googleAuth.ts`, `clearLocalAccountData.ts` |
+| Auth | `auth.signout.failed` | warn | `step` `signout`, `google`, `google_fallback`, `storage`, `cache`, `reminders` (the scheduled reminders could not be cancelled). `authFlows.ts`, `googleAuth.ts`, `clearLocalAccountData.ts` |
 | Data | `data.load.failed` | warn | Any react-query load, after its one retry (`op` = the first part of the query key). One `QueryCache.onError` in `queryClient.ts` |
 | Settings | `settings.save.failed` | warn | `which` `analytics` (the usage data switch could not be saved) |
-| Settings | `settings.save.failed` | error | `which` `slots` (the enabled meal slots) or `slot_time` (a slot's time) could not be saved. `useSettingsActions` (the same event is a `warn` for `which` `analytics`) |
+| Settings | `settings.save.failed` | error | `which` `slots` (the enabled meal slots), `slot_time` (a slot's time), `reminder` (a reminder switch) or `reminder_time` (the workout reminder time) could not be saved. `useSettingsActions` (the same event is a `warn` for `which` `analytics`) |
 | Library | `food.save.failed` | error | `op` `create`, `edit` or `favourite`. `useFoodActions` |
 | Library | `food.remove.failed` | error | Removing a food item failed. `useFoodActions` |
 | Library | `meal.save.failed` | error | `op` `create`, `edit` or `favourite`. `useMealActions` |
@@ -70,6 +70,8 @@ One row in `public.app_logs`. No client can read or write the table; the app wri
 | Sessions | `session.save.failed` | error | Checking off or logging a workout failed; `op` = how it was saved: `one_tap`, `sheet`, `session`, `activity`. `useSessionActions` |
 | Sessions | `session.remove.failed` | error | Clearing a check-off or removing an activity failed; `op` `check` or `activity`. `useSessionActions` |
 | Sessions | `session.draft.failed` | warn | The in-progress workout draft on the phone could not be read, written or cleared (`op` `read`, `write`, `clear`); the session carries on without it. Session screen (`src/components/session/`) |
+| Reminders | `reminders.sync.failed` | error | The phone's reminders could not be brought in step with the data, so some may be missing or stale: `op` `channel` (creating the Android channel), `cancel`, `schedule`; `count` = reminders it tried to schedule. `src/components/reminders/` |
+| Reminders | `reminders.permission.failed` | warn | Reading or asking for the notification permission threw (`op` `read`, `request`); the reminders stay as they were. `src/lib/notifications.ts` |
 | Other | `analytics.start.failed` | warn | the caught error (PostHog could not start; nothing is logged when there is no key, which is the normal state) |
 
 ### Database, `source = db`

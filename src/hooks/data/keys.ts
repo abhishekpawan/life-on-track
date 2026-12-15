@@ -17,10 +17,12 @@ export const keys = {
     /** "Last time's numbers": `exerciseIds` are sorted and joined by ',' so the same set of exercises is one key. */
     lastNumbers: (uid: string | undefined, before: Day, exerciseIds: readonly string[]) =>
         ['sessions', uid, 'last', before, [...exerciseIds].sort().join(',')] as const,
+    /** Progress: the plan, checks, eaten entries and sessions of `from`..`to` (at most 100 days). Not invalidated by actions. */
+    progress: (uid: string | undefined, from: Day, to: Day) => ['progress', uid, from, to] as const,
 };
 
 /** The first part of a key; what an action invalidates. */
-export type QueryRoot = 'settings' | 'food-items' | 'meals' | 'plan' | 'checks' | 'templates' | 'exercises' | 'workouts' | 'sessions';
+export type QueryRoot = 'settings' | 'food-items' | 'meals' | 'plan' | 'checks' | 'templates' | 'exercises' | 'workouts' | 'sessions' | 'progress';
 
 /** How long loaded data counts as fresh (it is refetched in the background after this). */
 export const STALE_MS = 60_000;

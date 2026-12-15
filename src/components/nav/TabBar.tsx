@@ -1,7 +1,7 @@
 import React from 'react';
 import { Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { BookOpen, CalendarCheck, CalendarDays, type LucideIcon } from '../ui/icons';
+import { BookOpen, CalendarCheck, CalendarDays, ChartColumn, type LucideIcon } from '../ui/icons';
 import { SpringPressable } from '../ui/SpringPressable';
 import { useTheme } from '../../hooks/useTheme';
 import { tabBarBottomPadding, tabBarHeight } from './tabBarInset';
@@ -10,11 +10,12 @@ import type { Tab } from '../App';
 const ITEMS: { tab: Tab; label: string; Icon: LucideIcon }[] = [
     { tab: 'today', label: 'Today', Icon: CalendarCheck },
     { tab: 'week', label: 'Week', Icon: CalendarDays },
+    { tab: 'progress', label: 'Progress', Icon: ChartColumn },
     { tab: 'library', label: 'Library', Icon: BookOpen },
 ];
 
 /**
- * The bottom tab bar: Today, Week, Library. The active item is drawn in `ink` with a short bar above its icon; the others
+ * The bottom tab bar: Today, Week, Progress, Library. The active item is drawn in `ink` with a short bar above its icon; the others
  * are muted grey. The bar is drawn over the bottom edge of the tab panes (absolute, `zIndex` above them until a sheet or editor
  * is open, see App.tsx), exactly `tabBarHeight(inset)` tall, and pads itself by the bottom safe-area inset (the Android
  * navigation bar, an iPhone's home indicator). Each tab pads its content by `useTabBarInset()`. Tapping acts at once

@@ -5,6 +5,7 @@ import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context'
 
 import TodayView from './views/TodayView';
 import WeekView from './views/WeekView';
+import ProgressView from './views/ProgressView';
 import LibraryView from './views/LibraryView';
 import ProfileView from './views/ProfileView';
 import { TabBar } from './nav/TabBar';
@@ -12,8 +13,10 @@ import { TabPane } from './nav/TabPane';
 import { OverlayProvider, SheetContainerPadContext, useOverlayOpen } from './nav/OverlayHost';
 import { useAppBackHandler } from '../hooks/useAppBackHandler';
 import { useScreenTracking } from '../hooks/useScreenTracking';
+import { useReminderTaps } from '../hooks/useReminderTaps';
+import { ReminderSync } from './reminders/ReminderSync';
 
-export type Tab = 'today' | 'week' | 'library';
+export type Tab = 'today' | 'week' | 'progress' | 'library';
 /** A screen opened over the tabs (the tab bar included). */
 export type Overlay = 'profile';
 
@@ -23,11 +26,12 @@ const Z_PANES_OVER_BAR = 20;
 const Z_PROFILE = 30;
 
 /**
- * The signed-in app: three tabs and one overlay, switched by state (no navigator). All three tab views stay mounted and the
+ * The signed-in app: four tabs and one overlay, switched by state (no navigator). All four tab views stay mounted and the
  * hidden ones are frozen (TabPane), so switching is instant and each keeps its scroll position. The panes fill the whole screen
  * and the tab bar is drawn over their bottom edge (each tab pads its content by `useTabBarInset()`). While a sheet or full-screen
  * editor is open anywhere in a pane (`useOverlayLayer`), the panes are drawn above the bar, so it covers the bar too. Profile is
  * drawn over the tabs and the tab bar (padded above the navigation bar) and closes with its back arrow or the Back button.
+ * `ReminderSync` (renders nothing) keeps the phone's scheduled reminders in step with the data; a tapped reminder opens its tab.
  */
 export const App = () => (
     <OverlayProvider>
@@ -44,6 +48,7 @@ function AppScreens() {
 
     useAppBackHandler({ tab, overlay, active: pathname === '/', setTab, setOverlay });
     useScreenTracking(tab, overlay);
+    useReminderTaps({ setTab, setOverlay });
 
     return (
         <SafeAreaView edges={['left', 'right']} className="flex-1 bg-gray-50 dark:bg-gray-950">
@@ -60,12 +65,16 @@ function AppScreens() {
                     <TabPane visible={tab === 'week'}>
                         <WeekView />
                     </TabPane>
+                    <TabPane visible={tab === 'progress'}>
+                        <ProgressView active={tab === 'progress'} onPlanWeek={() => setTab('week')} />
+                    </TabPane>
                     <TabPane visible={tab === 'library'}>
                         <LibraryView />
                     </TabPane>
                 </View>
 
                 <TabBar tab={tab} onChange={setTab} zIndex={Z_BAR} />
+                <ReminderSync />
 
                 {overlay === 'profile' && (
                     // Padded above the Android navigation bar, as the tab bar is, so a page (and any sheet on it) ends above it.

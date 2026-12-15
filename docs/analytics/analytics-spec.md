@@ -1,6 +1,6 @@
 # Analytics spec
 
-**Last updated:** 2026-12-14
+**Last updated:** 2026-12-15
 
 **Status:** wired, **off**. No `EXPO_PUBLIC_POSTHOG_KEY` is set, so `src/lib/analytics.ts` never creates a client and `track()` does nothing. Events stay typed and catalogued so that turning it on is one value.
 
@@ -10,7 +10,7 @@
 - **"Share usage data" switch:** the code exists (`setAnalyticsEnabled`, device setting `analytics_off`, kept on sign-out) but no screen offers it yet. Add the switch to Profile before turning analytics on for anyone else.
 - Failures go to `app_logs`, not here (`docs/logging/logging-spec.md`).
 
-**Screens** (one `$screen` event per change of what the user is looking at, from `App.tsx`; the login screen sends its own): `login`, `today`, `week`, `library`, `profile`.
+**Screens** (one `$screen` event per change of what the user is looking at, from `App.tsx`; the login screen sends its own): `login`, `today`, `week`, `progress`, `library`, `profile`.
 
 ## Event catalogue
 
@@ -50,6 +50,8 @@
 | `workout_cleared` | The check-off of a planned workout was cleared | none |
 | `activity_logged` | Something done without a plan was logged on Today | `kind` (`workout` or `exercise`), `has_duration` (a duration was entered) |
 | `activity_removed` | A logged activity was removed | none |
+| `reminder_changed` | Profile: a reminder switch was saved | `type` (`slots`, `plan_week` or `workout`), `on` |
+| `reminder_opened` | A reminder was tapped and opened the app | `type` (`slots`, `plan_week` or `workout`) |
 
 ## Never tracked
 

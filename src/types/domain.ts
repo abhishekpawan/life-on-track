@@ -25,7 +25,18 @@ export type CopyMode = 'fill' | 'replace';
 export type UserSettings = Omit<Tables<'user_settings'>, 'slots_enabled'> & { slots_enabled: FoodSlot[] };
 /** What Profile may change. Times are 'HH:MM' (the database returns 'HH:MM:SS'; both are accepted on write). */
 export type SettingsPatch = Partial<
-    Pick<UserSettings, 'slots_enabled' | 'breakfast_time' | 'lunch_time' | 'snacks_time' | 'dinner_time'>
+    Pick<
+        UserSettings,
+        | 'slots_enabled'
+        | 'breakfast_time'
+        | 'lunch_time'
+        | 'snacks_time'
+        | 'dinner_time'
+        | 'remind_slots'
+        | 'remind_plan_week'
+        | 'remind_workout'
+        | 'workout_reminder_time'
+    >
 >;
 
 /** A food item; `deleted_at` set means removed (still shown by name in past plans). */
@@ -157,3 +168,71 @@ export type LastNumbers = { exercise_id: string; day: Day; sets: SessionSet[] };
 export type WorkoutPlanChoice = { kind: 'workout'; workout_id: string } | { kind: 'note'; note: string };
 /** An activity done without a plan (the workout picker in activity mode). */
 export type ActivityChoice = { kind: 'workout'; workout_id: string } | { kind: 'exercise'; exercise_id: string };
+
+// ------------------------------------------------------------------------------------------------------------------------
+// M3: progress and reminders (docs/spec/m3-contract.md)
+// ------------------------------------------------------------------------------------------------------------------------
+
+/** A session without its sets: all Progress needs. */
+export type SessionSummary = Pick<WorkoutSession, 'id' | 'day' | 'plan_entry_id' | 'workout_id' | 'status'>;
+
+/** Everything Progress reads for a range of days (`from` to `to`, both included). */
+export type RangeData = { entries: PlanEntry[]; checks: SlotCheck[]; eaten: EatenEntry[]; sessions: SessionSummary[] };
+
+/**
+ * How a day went. "Followed" = a planned food slot checked as planned or swapped, a planned workout-row entry done or partly.
+ * `future`: after today. `empty`: nothing planned. `open`: today, not everything followed yet. `on_track`: everything planned
+ * was followed. `partly`: a past day with some followed. `missed`: a past day with plans and nothing followed.
+ */
+export type DayResult = 'future' | 'empty' | 'open' | 'on_track' | 'partly' | 'missed';
+
+export type DaySummary = {
+    day: Day;
+    /** Food slots with at least one plan entry, and how those were checked (an unchecked one is in none of the three). */
+    slotsPlanned: number;
+    asPlanned: number;
+    swapped: number;
+    skipped: number;
+    /** Workout-row entries (workouts and notes); `workoutsDone` counts done and partial sessions, `workoutsSkipped` skipped ones. */
+    workoutsPlanned: number;
+    workoutsDone: number;
+    workoutsSkipped: number;
+    /** Activities logged without a plan (not skipped). */
+    activities: number;
+    /** What was eaten that day, every food slot (data-model, "Eaten in a food slot"). */
+    nutrition: Nutrition;
+    result: DayResult;
+};
+
+export type WeekSummary = {
+    monday: Day;
+    /**
+     * Counted: the days before today in full, and today's items only once they are checked (so an unchecked item today never
+     * lowers the week). Future days count nothing.
+     */
+    slotsPlanned: number;
+    asPlanned: number;
+    swapped: number;
+    workoutsPlanned: number;
+    workoutsDone: number;
+    /** (asPlanned + swapped) and asPlanned as a whole percentage of slotsPlanned; null when slotsPlanned is 0. */
+    followedPct: number | null;
+    onPlanPct: number | null;
+    /** Days of the week whose result is `on_track`. */
+    daysOnTrack: number;
+    /** Average a day over the week's days before today that have any value; null when there are none. */
+    kcalAvg: number | null;
+    proteinAvg: number | null;
+    nutritionDays: number;
+    /** Some counted day had food with no value (show "1,850 kcal+"). */
+    nutritionPartial: boolean;
+};
+
+/** A calendar month, 'YYYY-MM'. */
+export type Month = string;
+
+/** The three reminder switches in Profile (user_settings.remind_slots, remind_plan_week, remind_workout). */
+export type ReminderType = 'slots' | 'plan_week' | 'workout';
+
+/** One local notification the app wants scheduled. `id` is stable for the same reminder (e.g. "slot:2026-12-15:lunch"). */
+export type PlannedReminder = { id: string; type: ReminderType; day: Day; at: Date; title: string; body: string };

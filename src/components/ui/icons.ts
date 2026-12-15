@@ -55,3 +55,8 @@ export { default as Footprints } from 'lucide-react-native/icons/footprints';
 export { default as History } from 'lucide-react-native/icons/history';
 export { default as Play } from 'lucide-react-native/icons/play';
 export { default as Timer } from 'lucide-react-native/icons/timer';
+// M3: progress and reminders
+export { default as Bell } from 'lucide-react-native/icons/bell';
+export { default as BellOff } from 'lucide-react-native/icons/bell-off';
+export { default as ChartColumn } from 'lucide-react-native/icons/chart-column';
+export { default as Flame } from 'lucide-react-native/icons/flame';

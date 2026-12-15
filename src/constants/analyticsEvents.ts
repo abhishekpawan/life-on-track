@@ -1,4 +1,4 @@
-import type { CheckStatus, CopyMode, FoodEntryKind, FoodSlot, Measure, SessionStatus } from '../types/domain';
+import type { CheckStatus, CopyMode, FoodEntryKind, FoodSlot, Measure, ReminderType, SessionStatus } from '../types/domain';
 
 /**
  * Every analytics event and its properties (spec: docs/analytics/analytics-spec.md). A typo in a name or a property that
@@ -47,12 +47,15 @@ export type AnalyticsEvents = {
     workout_cleared: undefined;
     activity_logged: { kind: 'workout' | 'exercise'; has_duration: boolean };
     activity_removed: undefined;
+    // H. Reminders (Progress has no events of its own: its screen view is enough)
+    reminder_changed: { type: ReminderType; on: boolean };
+    reminder_opened: { type: ReminderType };
 };
 
 export type AnalyticsEvent = keyof AnalyticsEvents;
 
 /** The screens sent with `screen()`. */
-export type AnalyticsScreen = 'login' | 'today' | 'week' | 'library' | 'profile';
+export type AnalyticsScreen = 'login' | 'today' | 'week' | 'progress' | 'library' | 'profile';
 
 /** Person properties (set on sign-in and when they change). */
 export type AnalyticsPerson = Partial<{

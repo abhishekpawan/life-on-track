@@ -8,7 +8,7 @@ Scope and screens: `docs/spec/product-spec.md`.
 | M0 Backbone | Foundation from FridgeOwl (config, build optimisations, release signing, font, `SpringPressable`, `BottomSheet`, `runBusy`, `log`, analytics off, query cache, check scripts and hooks), Supabase project and migrations, Google sign-in, tab shell with empty Today / Week / Library, Profile with sign out, icon and splash | Shipped 2026-12-14 (release build 0.1.0 (1) signs in with Google on the phone and shows the tabs) | [code-architecture](./docs/code-architecture/code-architecture.md), [build](./docs/release/build.md) |
 | M1 Food | Food items, meals, Week planner with copy and templates, picker, Today check-off, unplanned food, slot settings | Built 2026-12-14, installed on the phone, owner testing (checked on the phone: add food, plan it, one-tap tick, long-press sheet, Back closes sheets; not yet: meal editor, copy/templates, swaps, dark mode) | [product-spec](./docs/spec/product-spec.md), [data-model](./docs/spec/data-model.md) |
 | M2 Exercise | Exercises, workouts, workout row in Week, workout card and session screen in Today, ad-hoc activity | Built 2026-12-15 (build 0.1.0 (2)), owner testing on the phone | [m2-contract](./docs/spec/m2-contract.md), [product-spec](./docs/spec/product-spec.md) |
-| M3 Progress and reminders | Progress tab, local reminders with switches | Planned | [product-spec](./docs/spec/product-spec.md) |
+| M3 Progress and reminders | Progress tab, local reminders with switches | In Progress (contract 2026-12-15) | [m3-contract](./docs/spec/m3-contract.md), [product-spec](./docs/spec/product-spec.md) |
 | M4 Exercise demos | Exercise catalogue with step-by-step instructions and a looping offline demo | Planned | [product-spec](./docs/spec/product-spec.md) |
 | Later | Home-screen widget, grocery list, AI nutrition fill, body weight, water | Not Started | |
 
@@ -16,9 +16,10 @@ Cross-cutting docs: [logging](./docs/logging/logging-spec.md), [analytics](./doc
 
 **Status vocabulary:** `Not Started` → `Planned` → `In Progress` → `Shipped` → `Blocked` (+ reason) → `Deprecated`.
 
-## Open items (2026-12-14)
+## Open items (2026-12-15)
 
-- **M2 Exercise built** to `docs/spec/m2-contract.md` (data layer, then Library, Week, Today and the session screen). Next: the owner's phone test of planning and logging a workout week; then M3.
+- **M2 Exercise built** to `docs/spec/m2-contract.md` (data layer, then Library, Week, Today and the session screen); the owner's phone test of planning and logging a workout week is still open.
+- **M3 started** 2026-12-15: contract `docs/spec/m3-contract.md` (no migration; new package `expo-notifications`), then two agents in parallel (Progress, Reminders).
 - Owner feedback on M1 from real use may come first: fix it before M2.
 - Delete the old app's four unused OAuth clients in Google Cloud project `life-on-track-498817` (needs the browser extension on the PC; only the two "Life on Track 2026" clients are in use). Optional: rotate the web client secret (it appeared in one session's tool output) and push it with `supabase config push`.
 - Copy the upload keystore and the three `LIFEONTRACK_UPLOAD_*` lines to the Mac (`scp pc:C:/Users/USER/keys/lifeontrack-upload.jks ~/keys/`).
