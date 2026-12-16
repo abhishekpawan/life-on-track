@@ -26,8 +26,7 @@ Cross-cutting docs: [logging](./docs/logging/logging-spec.md), [analytics](./doc
   - M4: start exercises from the catalogue; "How to" in a session.
 - Copy the upload keystore and the three `LIFEONTRACK_UPLOAD_*` lines to the Mac, from the Mac
   (`scp pc:C:/Users/USER/keys/lifeontrack-upload.jks ~/keys/`); the PC cannot reach the Mac (its hotspot address changes).
-- Optional: rotate the Google web client secret (it appeared in one session's tool output) and push it with
-  `supabase config push`.
+- Google web client secret: the owner decided on 2026-12-16 not to rotate it.
 - Done 2026-12-16: the old app's four OAuth clients deleted in Google Cloud project `life-on-track-498817` (restorable until
   about 2027-01-15); only "Life on Track 2026 - Web (Supabase)" and "- Android upload key" remain.
 - M4 source: Everkinetic (CC BY-SA 4.0); free-exercise-db's photos are not cleared (its issue 13), so it is not used.
