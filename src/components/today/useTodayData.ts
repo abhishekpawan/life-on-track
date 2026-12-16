@@ -1,7 +1,7 @@
 import { useSettings, useFoodItems, useMeals, useWeekPlan, useWeekChecks } from '../../hooks/data';
 import type { Day, EatenEntry, FoodItem, FoodSlot, Meal, Nutrition, PlanEntry, SlotCheck, UserSettings } from '../../types/domain';
 import { mondayOf } from '../../utils/date';
-import { entryNutrition, eatenInSlot, sumNutrition } from '../../utils/nutrition';
+import { entryNutrition, eatenInSlot, plannedNutrition, sumNutrition } from '../../utils/nutrition';
 
 /** One enabled slot of today with everything the screen shows for it. */
 export type SlotData = {
@@ -23,7 +23,10 @@ export type TodayData = {
     doneCount: number;
     /** Nothing planned, checked or logged in any slot. */
     nothingYet: boolean;
+    /** What was eaten today (checked as planned, swapped, extras). */
     nutrition: Nutrition;
+    /** What today's food slots have planned, ticked or not. */
+    planned: Nutrition;
     loading: boolean;
 };
 
@@ -58,6 +61,7 @@ export function useTodayData(today: Day): TodayData {
         doneCount: slots.filter((s) => s.check).length,
         nothingYet: slots.every((s) => s.planned.length === 0 && s.eaten.length === 0 && !s.check),
         nutrition,
+        planned: plannedNutrition(slots.flatMap((s) => s.planned), foodData.byId, mealData.byId),
         loading: !settings || settingsLoading || plan.isLoading || checks.isLoading || foodData.isLoading || mealData.isLoading,
     };
 }

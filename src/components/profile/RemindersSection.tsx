@@ -1,12 +1,13 @@
-import React, { useEffect, useState } from 'react';
-import { Alert, AppState, Linking, Text, View } from 'react-native';
+import React from 'react';
+import { Alert, Linking, Text, View } from 'react-native';
 import { DateTimePickerAndroid } from '@react-native-community/datetimepicker';
-import { SettingsGroup, SettingsIconTile, SettingsRow, SettingsSectionLabel } from '../ui/SettingsRows';
+import { SettingsGroup, SettingsIconTile, SettingsRow } from '../ui/SettingsRows';
 import { SpringPressable } from '../ui/SpringPressable';
-import { InkSwitch } from '../library/editorParts';
-import { Bell, BellOff, Clock, type LucideIcon } from '../ui/icons';
+import { Bell, BellOff, Clock } from '../ui/icons';
+import { SwitchRow } from './ProfileParts';
+import { useNotificationPermission } from './useNotificationPermission';
 import { useSettings, useSettingsActions } from '../../hooks/data';
-import { askNotificationPermission, notificationPermission, type NotificationPermission } from '../../lib/notifications';
+import { askNotificationPermission, notificationPermission } from '../../lib/notifications';
 import { log } from '../../lib/log';
 import type { ReminderType, SettingsPatch } from '../../types/domain';
 
@@ -36,46 +37,15 @@ function explainBlocked(): void {
     ]);
 }
 
-/** An icon tile, a title, a line under it (it may wrap) and a switch. */
-function SwitchRow({ Icon, title, subtitle, value, onValueChange }: { Icon: LucideIcon; title: string; subtitle: string; value: boolean; onValueChange: (on: boolean) => void }) {
-    return (
-        <View className="flex-row items-center p-4">
-            <SettingsIconTile Icon={Icon} />
-            <View className="flex-1 mr-3">
-                <Text className="font-semibold text-gray-900 dark:text-white">{title}</Text>
-                <Text className="text-xs text-gray-500 dark:text-gray-400">{subtitle}</Text>
-            </View>
-            <InkSwitch value={value} onValueChange={onValueChange} label={`${title} on or off`} />
-        </View>
-    );
-}
-
 /**
- * Profile's "Reminders": three switches (meal check-ins, plan next week, workout days), the workout reminder time, and a row
+ * The "Reminders" page: three switches (meal check-ins, plan next week, workout days), the workout reminder time, and a row
  * that says so when the phone blocks notifications. Switching one on asks for the phone's permission first (while the phone
  * still allows asking; otherwise it explains how to allow it); switching off always saves. ReminderSync does the scheduling from what is saved here.
  */
 export function RemindersSection() {
     const { settings } = useSettings();
     const { update } = useSettingsActions();
-    const [permission, setPermission] = useState<NotificationPermission | null>(null);
-
-    // Read when the section appears and each time the app returns (the phone's settings may have changed).
-    useEffect(() => {
-        let alive = true;
-        const read = () =>
-            void notificationPermission().then((state) => {
-                if (alive) setPermission(state);
-            });
-        read();
-        const subscription = AppState.addEventListener('change', (state) => {
-            if (state === 'active') read();
-        });
-        return () => {
-            alive = false;
-            subscription.remove();
-        };
-    }, []);
+    const { permission, setPermission } = useNotificationPermission();
 
     if (!settings) return null;
 
@@ -115,7 +85,6 @@ export function RemindersSection() {
 
     return (
         <>
-            <SettingsSectionLabel>Reminders</SettingsSectionLabel>
             <SettingsGroup>
                 {anyOn && permission !== null && permission !== 'granted' ? (
                     <SettingsRow Icon={BellOff} title="Notifications are blocked on this phone" warning="Tap to open settings" opens="outside" onPress={openPhoneSettings} delayMs={0} />

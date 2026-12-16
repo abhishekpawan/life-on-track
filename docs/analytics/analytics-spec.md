@@ -54,6 +54,7 @@
 | `weight_logged` | A body weight was saved or removed | `op` (`add`, `edit` or `remove`) |
 | `water_logged` | The day's water count was saved (after the taps settle) | `glasses` (the count), `goal_met` (it reached the daily goal) |
 | `steps_logged` | The day's step count was saved (M5.1) | `goal_met` (it reached the daily goal), `how` (`typed` a total or `added` with a quick-add button) |
+| `kcal_target_set` | The daily calorie target was saved or cleared in Profile → Calories (M5.1) | `source` (`typed` or `helper`, the "Work it out" sheet), `cleared` (the target was removed) |
 | `reminder_changed` | Profile: a reminder switch was saved | `type` (`slots`, `plan_week` or `workout`), `on` |
 | `notification_permission` | The phone's "allow notifications" question was answered (asked when a reminder is first switched on) | `granted` |
 | `reminder_opened` | A reminder was tapped and opened the app | `type` (`slots`, `plan_week` or `workout`) |

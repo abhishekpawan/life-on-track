@@ -1,6 +1,6 @@
 # Roadmap
 
-**Last updated:** 2026-12-16
+**Last updated:** 2026-12-17
 Scope and screens: `docs/spec/product-spec.md`.
 
 | Milestone | Contents | Status | Doc |
@@ -11,7 +11,8 @@ Scope and screens: `docs/spec/product-spec.md`.
 | M3 Progress and reminders | Progress tab, local reminders with switches | Built 2026-12-15 (build 0.1.0 (3)), owner testing on the phone | [m3-contract](./docs/spec/m3-contract.md), [product-spec](./docs/spec/product-spec.md) |
 | M4 Exercise demos | Exercise catalogue with step-by-step instructions and a looping offline demo | Built 2026-12-15 (build 0.1.0 (4)), owner testing on the phone; source Everkinetic, CC BY-SA 4.0 | [m4-contract](./docs/spec/m4-contract.md), [product-spec](./docs/spec/product-spec.md) |
 | M5 Body weight and water | Weight and water cards on Today, Body settings in Profile, weight trend and water in Progress | Built 2026-12-16 (build 0.1.0 (5)), owner testing on the phone; migration 006 applied | [m5-contract](./docs/spec/m5-contract.md) |
-| M6 Grocery list | Ingredients on food items; a week's shopping list from the plan, merged, with extras and ticks | Planned (decided 2026-12-16: from ingredients) | |
+| M5.1 Owner feedback round | Planned kcal per day in Week, a calorie target (typed, or worked out from height, age, activity and goal) shown in Today and Progress, a step tracker with its own goal, Profile split into pages, then subtle motion (round 2) | In Progress (plan approved 2026-12-17; migrations 007 and 008 applied; round 1 building). Accent colour: decided against for now, may be revisited | [m5-1-plan](./docs/spec/m5-1-plan.md), [m5-1-contract](./docs/spec/m5-1-contract.md) |
+| M6 Grocery list | Ingredients on food items; a week's shopping list from the plan, merged, with extras and ticks | Planned (decided 2026-12-16: from ingredients); on hold until M5.1 ships | |
 | M7 Home-screen widget | Today's slots and workout with their ticks and the day balance; tap opens Today (read-only) | Planned (decided 2026-12-16) | |
 | M8 AI nutrition fill | "Fill with AI" for kcal and protein in the food item editor: Claude Haiku through a Supabase Edge Function holding the API key | Planned (decided 2026-12-16; needs the owner's Anthropic API key) | |
 

@@ -4,9 +4,11 @@ import { Ellipsis } from '../ui/icons';
 import { SpringPressable } from '../ui/SpringPressable';
 import { EntryChip } from '../plan/EntryChip';
 import { DayRow } from './DayRow';
+import { DayTotal } from './DayTotal';
 import { useTheme } from '../../hooks/useTheme';
 import { entryTitle, isRemoved } from '../../utils/entries';
 import { formatDayLong } from '../../utils/date';
+import { plannedNutrition } from '../../utils/nutrition';
 import { SLOT_LABEL, type Day, type FoodItem, type FoodSlot, type Meal, type PlanEntry, type WorkoutSession, type Workout } from '../../types/domain';
 
 interface DayCardProps {
@@ -27,10 +29,12 @@ interface DayCardProps {
     onAddWorkout: (day: Day) => void;
     onEntry: (entry: PlanEntry) => void;
     onMenu: (day: Day) => void;
+    /** The daily calorie target (Profile), or null when not set. */
+    kcalTarget: number | null;
 }
 
-/** One day on Week: its name and date, a ⋯ menu, a row per enabled slot and a Workout row, each with its entries as chips and a + to add. */
-export function DayCard({ day, isToday, isPast, slots, entries, foods, meals, workouts, sessionOf, onAdd, onAddWorkout, onEntry, onMenu }: DayCardProps) {
+/** One day on Week: its name and date, a ⋯ menu, a row per enabled slot and a Workout row, each with its entries as chips and a + to add, and the day's planned calories under them. */
+export function DayCard({ day, isToday, isPast, slots, entries, foods, meals, workouts, sessionOf, onAdd, onAddWorkout, onEntry, onMenu, kcalTarget }: DayCardProps) {
     const { ink, onInk, gray, isDarkMode } = useTheme();
     const [name, date] = formatDayLong(day).split(', ');
     const muted = isDarkMode ? gray[400] : gray[500];
@@ -104,6 +108,7 @@ export function DayCard({ day, isToday, isPast, slots, entries, foods, meals, wo
                     />
                 ))}
             </DayRow>
+            <DayTotal nutrition={plannedNutrition(entries, foods, meals)} target={kcalTarget} />
         </View>
     );
 }

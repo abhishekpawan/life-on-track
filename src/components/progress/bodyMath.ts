@@ -132,3 +132,23 @@ export function waterWeek(monday: Day, today: Day, goal: number, glassesOn: (day
     }
     return { days: counted.length, goalMet, glasses, average: counted.length === 0 ? 0 : glasses / counted.length };
 }
+
+export type StepsWeek = {
+    /** Days counted: the week's days up to today (as for water). */
+    days: number;
+    /** Of those, the days with at least the goal's steps. */
+    goalMet: number;
+    /** All steps of the counted days. */
+    steps: number;
+    /** `steps / days`, 0 when no day counted. */
+    average: number;
+};
+
+/**
+ * One week's steps, counted like water: a day with no row counts as 0 steps. The goal is today's `step_goal`: history keeps no
+ * goal per day, so an old week is judged by the goal set now.
+ */
+export function stepsWeek(monday: Day, today: Day, goal: number, stepsOn: (day: Day) => number): StepsWeek {
+    const w = waterWeek(monday, today, goal, stepsOn);
+    return { days: w.days, goalMet: w.goalMet, steps: w.glasses, average: w.average };
+}

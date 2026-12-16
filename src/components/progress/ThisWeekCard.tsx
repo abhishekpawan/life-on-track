@@ -3,14 +3,16 @@ import { Text, View } from 'react-native';
 import { Dumbbell, Flame } from '../ui/icons';
 import { ProgressCard } from './ProgressCard';
 import { averageLine, streakText, workoutsText } from './text';
+import { useSettings } from '../../hooks/data';
 import { useTheme } from '../../hooks/useTheme';
 import type { WeekSummary } from '../../types/domain';
 
 /** This week so far: % followed and on plan, workouts done, the streak and the daily averages. */
 export function ThisWeekCard({ week, streak }: { week: WeekSummary; streak: { days: number; sinceStart: boolean } }) {
     const { ink } = useTheme();
+    const { settings } = useSettings();
     const nothing = week.slotsPlanned === 0 && week.workoutsPlanned === 0;
-    const average = averageLine(week);
+    const average = averageLine(week, settings?.kcal_target ?? null);
     const workouts = workoutsText(week);
     const streakLabel = streakText(streak);
     const headline =

@@ -14,9 +14,10 @@ export function formatServings(n: number): string {
 }
 
 /** A whole number with thousands commas: 1240 -> "1,240". */
-function grouped(n: number): string {
+export function formatCount(n: number): string {
     return String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
 }
+const grouped = formatCount;
 
 /** "520 kcal", "1,240 kcal". */
 export function formatKcal(n: number): string {

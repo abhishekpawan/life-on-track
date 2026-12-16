@@ -1,7 +1,7 @@
 import React from 'react';
 import { Text, View } from 'react-native';
 import { DateTimePickerAndroid } from '@react-native-community/datetimepicker';
-import { SettingsGroup, SettingsSectionLabel } from '../ui/SettingsRows';
+import { SettingsGroup } from '../ui/SettingsRows';
 import { SpringPressable } from '../ui/SpringPressable';
 import { InkSwitch } from '../library/editorParts';
 import { useSettings, useSettingsActions } from '../../hooks/data';
@@ -32,7 +32,7 @@ function formatClock(time: string): string {
 const two = (n: number): string => String(n).padStart(2, '0');
 
 /**
- * Profile's "Meal slots": Breakfast, Lunch, Snacks and Dinner, each with the time it is eaten (opens the system time picker)
+ * The "Meal slots" page: Breakfast, Lunch, Snacks and Dinner, each with the time it is eaten (opens the system time picker)
  * and a switch. Only the switched-on slots show in Week and Today; the last one on cannot be switched off.
  */
 export function MealSlotsSection() {
@@ -63,7 +63,6 @@ export function MealSlotsSection() {
 
     return (
         <>
-            <SettingsSectionLabel>Meal slots</SettingsSectionLabel>
             <Text className="text-xs text-gray-500 dark:text-gray-400 mb-2 ml-2">Only these show in Week and Today.</Text>
             <SettingsGroup>
                 {FOOD_SLOTS.map((slot) => {

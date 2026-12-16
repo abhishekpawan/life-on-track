@@ -1,6 +1,7 @@
 import type { WeekSummary } from '../../types/domain';
 import { formatWeekRange } from '../../utils/date';
 import { formatKcal, formatProtein } from '../../utils/format';
+import { formatCount } from '../../utils/format';
 
 /** "Workouts 3 of 4", or "No workouts planned". */
 export function workoutsText(w: WeekSummary): string {
@@ -13,10 +14,16 @@ export function streakText(streak: { days: number; sinceStart: boolean }): strin
     return streak.sinceStart ? `${streak.days}+ days` : `${streak.days}-day streak`;
 }
 
-/** "About 1,850 kcal · 92 g protein a day" ("kcal+" when some food had no value); null when there is no average. */
-export function averageLine(w: WeekSummary): string | null {
+/**
+ * "About 1,850 kcal · target 2,000 · 92 g protein a day" ("kcal+" when some food had no value; the target part only when one
+ * is set); null when there is no average.
+ */
+export function averageLine(w: WeekSummary, kcalTarget: number | null = null): string | null {
     const parts: string[] = [];
-    if (w.kcalAvg != null && w.kcalAvg > 0) parts.push(`${formatKcal(w.kcalAvg)}${w.nutritionPartial ? '+' : ''}`);
+    if (w.kcalAvg != null && w.kcalAvg > 0) {
+        parts.push(`${formatKcal(w.kcalAvg)}${w.nutritionPartial ? '+' : ''}`);
+        if (kcalTarget != null) parts.push(`target ${formatCount(kcalTarget)}`);
+    }
     if (w.proteinAvg != null && w.proteinAvg > 0) parts.push(formatProtein(w.proteinAvg));
     return parts.length === 0 ? null : `About ${parts.join(' · ')} a day`;
 }

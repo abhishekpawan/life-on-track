@@ -57,6 +57,7 @@ export type AnalyticsEvents = {
     water_logged: { glasses: number; goal_met: boolean };
     // J. Calories and steps (M5.1)
     steps_logged: { goal_met: boolean; how: 'typed' | 'added' };
+    kcal_target_set: { source: 'typed' | 'helper'; cleared: boolean };
 };
 
 export type AnalyticsEvent = keyof AnalyticsEvents;

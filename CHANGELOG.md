@@ -1,6 +1,6 @@
 # Life on Track changelog
 
-**Last updated:** 2026-12-15
+**Last updated:** 2026-12-17
 
 One section per version installed on the phone, newest first.
 
@@ -30,6 +30,9 @@ One section per version installed on the phone, newest first.
 - **Reminders (M3):** three switches in Profile: a meal check-in 90 minutes after a meal's time if it isn't ticked, "Plan next week" on Sunday at 7 pm if next week is less than half planned, and a workout-day reminder at a time you choose. Tapping one opens Today (or Week). The first switch asks for the notification permission; the app sets the next 7 days of reminders each time it opens.
 - **Exercise demos (M4):** a built-in catalogue of 268 exercises with step-by-step instructions and start and end drawings that loop, all offline. Start a new exercise from the catalogue (name, type and measure filled in) or add a demo to one you have; **How to** on each exercise in a workout session shows it. Credits for the drawings in Profile.
 - **Body weight and water (M5):** a Water card on Today (tap + and − ; the bar turns green at your daily goal) and a Weight card (log today's weight, see the change over 7 days). Profile → Body switches each on or off and sets the daily goal and glass size. Progress shows a 12-week weight chart and how many days you met the water goal.
+- **Calories per day and a daily target (M5.1):** each day in Week shows what its plan adds up to ("Planned 1,840 kcal · 92 g protein · 160 kcal left"). Today shows what you have eaten against your target with a thin bar, and the planned total under it. Progress shows the week's average next to the target. Profile → Calories: type or step the target, clear it, or **Work it out for me** (sex, birth date, height, weight, activity, target weight and pace give your BMI, healthy weight range, daily burn, a suggested target with a safe floor and pace cap, the date you reach your goal, and a suggested water goal).
+- **Steps (M5.1):** a Steps card on Today (typed total or +500 / +1,000 / +2,000; the bar turns green at your goal), a Steps switch and daily goal (default 8,000) in Profile → Body, and this and last week's steps in Progress.
+- **Profile is a menu (M5.1):** Meal slots, Reminders, Body, Calories and Credits each open their own page, with a one-line summary on the menu. Back returns to the menu.
 - **Sheets cover the tab bar.** A bottom sheet (and the editors that come with M1) now slides over the tab bar instead of stopping above it.
 - **Yin-yang icon, start screen and loader.** The app follows the phone's light or dark setting.
 

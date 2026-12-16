@@ -1,13 +1,14 @@
 import React, { useState } from 'react';
 import { Alert, Text, View } from 'react-native';
-import { LogOut } from '../ui/icons';
+import { BookOpen, Bell, Flame, LogOut, Scale, Utensils } from '../ui/icons';
 import { Avatar } from '../ui/Avatar';
 import { SettingsPage } from '../ui/SettingsPage';
-import { BodySection } from '../profile/BodySection';
-import { CreditsSection, CreditsSheet } from '../profile/CreditsSection';
-import { MealSlotsSection } from '../profile/MealSlotsSection';
-import { RemindersSection } from '../profile/RemindersSection';
+import { CreditsSheet } from '../profile/CreditsSection';
+import { ProfilePages, type ProfilePageKey } from '../profile/ProfilePages';
+import { bodySummary, caloriesSummary, mealSlotsSummary, remindersOn, remindersSummary } from '../profile/summaries';
+import { useNotificationPermission } from '../profile/useNotificationPermission';
 import { SettingsGroup, SettingsRow, SettingsSectionLabel } from '../ui/SettingsRows';
+import { useSettings } from '../../hooks/data';
 import { useAuth } from '../../hooks/useAuth';
 import { useBusy } from '../../hooks/useBusy';
 import { useTheme } from '../../hooks/useTheme';
@@ -16,8 +17,9 @@ import { appVersionLabel } from '../../utils/appVersion';
 import { CARD_SHADOW } from '../../constants/tokens';
 
 /**
- * Profile, opened from the avatar button on Today: who is signed in, the meal slots, the reminders, body weight and water, the credits, Sign out and the app
- * version. (Appearance follows the phone, so there is nothing to set.)
+ * Profile, opened from the avatar button on Today: who is signed in, then a menu of pages (meal slots, reminders, body, calories)
+ * with a live one-line summary each, the credits, Sign out and the app version. A page replaces the menu; Back (the arrow or the
+ * phone's) returns to it. (Appearance follows the phone, so there is nothing to set.)
  */
 export default function ProfileView({ onBack }: { onBack: () => void }) {
     const { user, signOut } = useAuth();
@@ -26,6 +28,10 @@ export default function ProfileView({ onBack }: { onBack: () => void }) {
     const email = accountEmail(user);
     const fullName: string | undefined = user?.user_metadata?.full_name;
     const [creditsOpen, setCreditsOpen] = useState(false);
+    const [page, setPage] = useState<ProfilePageKey | null>(null);
+    const { settings, enabledSlots } = useSettings();
+    const { permission } = useNotificationPermission();
+    const remindersBlocked = !!settings && remindersOn(settings) > 0 && permission !== null && permission !== 'granted';
 
     const handleSignOut = () => {
         Alert.alert('Sign out?', 'Your plans stay saved to your account. Sign in again any time to see them.', [
@@ -40,6 +46,8 @@ export default function ProfileView({ onBack }: { onBack: () => void }) {
             },
         ]);
     };
+
+    if (page) return <ProfilePages page={page} onBack={() => setPage(null)} />;
 
     return (
         <SettingsPage title="Profile" onBack={onBack} after={<CreditsSheet visible={creditsOpen} onClose={() => setCreditsOpen(false)} />}>
@@ -56,10 +64,20 @@ export default function ProfileView({ onBack }: { onBack: () => void }) {
                 </View>
             </View>
 
-            <MealSlotsSection />
-            <RemindersSection />
-            <BodySection />
-            <CreditsSection onOpen={() => setCreditsOpen(true)} />
+            <SettingsGroup>
+                <SettingsRow Icon={Utensils} title="Meal slots" subtitle={settings ? mealSlotsSummary(enabledSlots) : undefined} opens="page" onPress={() => setPage('meal_slots')} />
+                <SettingsRow
+                    Icon={Bell}
+                    title="Reminders"
+                    subtitle={settings ? remindersSummary(settings) : undefined}
+                    warning={remindersBlocked ? 'Notifications are blocked on this phone' : undefined}
+                    opens="page"
+                    onPress={() => setPage('reminders')}
+                />
+                <SettingsRow Icon={Scale} title="Body" subtitle={settings ? bodySummary(settings) : undefined} opens="page" onPress={() => setPage('body')} />
+                <SettingsRow Icon={Flame} title="Calories" subtitle={settings ? caloriesSummary(settings) : undefined} opens="page" onPress={() => setPage('calories')} />
+                <SettingsRow Icon={BookOpen} title="Credits" subtitle="Exercise drawings and steps" opens="page" delayMs={0} onPress={() => setCreditsOpen(true)} />
+            </SettingsGroup>
 
             <SettingsSectionLabel>Account</SettingsSectionLabel>
             <SettingsGroup>

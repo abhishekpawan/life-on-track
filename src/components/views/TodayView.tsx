@@ -8,6 +8,7 @@ import { Plus } from '../ui/icons';
 import { SpringPressable } from '../ui/SpringPressable';
 import { FoodPicker } from '../picker/FoodPicker';
 import { BodyToday } from '../today/body/BodyToday';
+import { StepsSheet } from '../today/body/StepsSheet';
 import { WeightSheet } from '../today/body/WeightSheet';
 import { CheckSheet } from '../today/CheckSheet';
 import { DayBalance } from '../today/DayBalance';
@@ -45,6 +46,7 @@ export default function TodayView({ onProfilePress }: { onProfilePress: () => vo
     const checkHint = useCheckHint();
     const [refreshing, setRefreshing] = useState(false);
     const [weightOpen, setWeightOpen] = useState(false);
+    const [stepsOpen, setStepsOpen] = useState(false);
     const workoutFlow = useWorkoutFlow(today, wk, checkHint.dismiss);
     const hintAt = data.slots.findIndex((s) => s.planned.length > 0 && !s.check);
     // The one-time check hint sits under the first meal that can be ticked, else under the first workout that can.
@@ -140,7 +142,7 @@ export default function TodayView({ onProfilePress }: { onProfilePress: () => vo
                                 ) : null}
                             </React.Fragment>
                         ))}
-                        <NutritionLine nutrition={data.nutrition} />
+                        <NutritionLine eaten={data.nutrition} planned={data.planned} target={data.settings?.kcal_target ?? null} />
                         <SpringPressable
                             delayMs={0}
                             onPress={() => data.settings && flow.openSlotChoice(currentSlot(data.settings, new Date()))}
@@ -150,7 +152,7 @@ export default function TodayView({ onProfilePress }: { onProfilePress: () => vo
                             <Text className="text-base font-semibold text-gray-900 dark:text-white ml-2">Add something I ate</Text>
                         </SpringPressable>
                         <WorkoutSection wk={wk} flow={workoutFlow} foods={data.foods} meals={data.meals} hintEntryId={hintEntryId} />
-                        <BodyToday today={today} onLogWeight={() => setWeightOpen(true)} />
+                        <BodyToday today={today} onLogWeight={() => setWeightOpen(true)} onLogSteps={() => setStepsOpen(true)} />
                     </>
                 )}
             </ScrollView>
@@ -168,6 +170,7 @@ export default function TodayView({ onProfilePress }: { onProfilePress: () => vo
             <FoodPicker visible={flow.sheet === 'pick'} title={pickTitle} slot={flow.slot} allowNote onPick={pick} onClose={flow.close} />
             <WorkoutSheets today={today} wk={wk} flow={workoutFlow} foods={data.foods} meals={data.meals} />
             <WeightSheet visible={weightOpen} today={today} onClose={() => setWeightOpen(false)} />
+            <StepsSheet visible={stepsOpen} today={today} onClose={() => setStepsOpen(false)} />
         </View>
     );
 }

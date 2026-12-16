@@ -101,6 +101,7 @@ export default function WeekView() {
                             onAddWorkout={workoutPicker.show}
                             onEntry={entrySheet.show}
                             onMenu={dayMenu.show}
+                            kcalTarget={settings.settings?.kcal_target ?? null}
                         />
                     )
                 )}

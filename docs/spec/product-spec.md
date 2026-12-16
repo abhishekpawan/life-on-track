@@ -44,13 +44,17 @@ hidden tabs stay mounted and frozen.
   what was eaten instead. A checked slot shows its state (tick, swap icon, skipped dash) and can be changed or cleared.
 - An empty slot shows "Nothing planned" with **Plan it** (the picker) and **Log what I ate**.
 - **+ Add something I ate** at the bottom: unplanned food, in a slot of the user's choice (default: the current slot by time).
-- If any food eaten today has nutrition values: a quiet total line (kcal, protein).
+- If any food eaten or planned today has nutrition values: "Eaten 1,240 of 2,000 kcal · 62 g protein" (with a thin bar when a
+  daily target is set; never green) and "Planned 1,840 kcal · 160 kcal left" under it (M5.1).
+- Body section (M5, M5.1): Water, Steps and Weight cards, each when switched on in Profile → Body.
 - From M2: the day's workout card (see Exercise).
 
 ### Week
 - Header: the week's range ("15 – 21 Dec") with previous and next arrows; **This week** jumps back. Weeks start on Monday.
 - One card per day (today highlighted): a row per enabled slot with its entries as compact chips, and a **+** to add.
   From M2 a **Workout** row.
+- Under each day's rows (M5.1): "Planned 1,840 kcal · 92 g protein", and with a daily target "· 160 kcal left" / "· 120
+  kcal over" / "· On target" (within 10). Food slots only; nothing when no planned food has a value.
 - Tapping a chip: remove it, or change servings for a food item.
 - Day menu (⋯ on the day card): **Copy day to…** (pick days of this or next week), **Clear day**.
 - Week menu (⋯ in the header): **Copy last week** (*fill empty slots* or *replace this week*), **Save week as template**,
@@ -71,6 +75,12 @@ hidden tabs stay mounted and frozen.
   Removed items still show in past plans and history.
 
 ### Profile
+- A menu (M5.1): the account card, then **Meal slots**, **Reminders**, **Body**, **Calories** and **Credits**, each with a
+  one-line summary and its own page (Back returns to the menu), then Sign out and the version.
+- Calories (M5.1): the daily target (800–6,000 kcal; typed, stepped by 50 or cleared) and **Work it out for me**: Mifflin-St
+  Jeor resting need × activity factor, minus the chosen pace (0.25–1 kg a week, capped at 1 % of body weight) at 7,700 kcal
+  per kg; never below 1,200 (female) or 1,500 (male); BMI with the WHO bands, the healthy weight range, the goal date and a
+  suggested water goal (35 ml per kg). Steps are not added on top (the activity level covers them). Detail: `m5-1-contract.md`.
 - Slots: switch Breakfast, Lunch, Snacks and Dinner on or off (default: Lunch and Dinner on), each with a time
   (used by reminders from M3, and to pick "the current slot").
 - Signed-in account, sign out, app version. (Appearance follows the phone; nothing to set.)
@@ -109,6 +119,7 @@ hidden tabs stay mounted and frozen.
 | **M3 Progress and reminders** | Progress tab, local reminders with switches | Reminders fire on the phone |
 | **M4 Exercise demos** (week 2) | A catalogue of exercises with step-by-step instructions and a looping demo (frames or animation), stored for offline use; "add from catalogue" in the exercise form. Source (licence check 2026-12-15): **Everkinetic**, CC BY-SA 4.0, 268 exercises with start and end line drawings and steps, bundled; credit in Profile. Not free-exercise-db (its photos are not cleared). Detail: `m4-contract.md` | Pick an exercise and watch its demo offline |
 | **M5 Body weight and water** | Weight and water on Today, settings in Profile, trends in Progress (`m5-contract.md`) | Log a week of weight and water |
+| **M5.1 Owner feedback** | Planned kcal per day, a calorie target with a helper, steps with a goal, Profile pages, then subtle motion (`m5-1-plan.md`, `m5-1-contract.md`) | Plan a week against the target and log steps |
 | **M6 Grocery list** | Ingredients on food items; a week's shopping list from the plan | Shop from the list |
 | **M7 Home-screen widget** | Today at a glance; tap opens Today | See today on the home screen |
 | **M8 AI nutrition fill** | kcal and protein filled by Claude through a Supabase Edge Function | Fill a home dish's nutrition |

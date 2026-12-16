@@ -1,26 +1,13 @@
 import React from 'react';
 import { Linking, Text, View } from 'react-native';
 import { BottomSheet } from '../ui/BottomSheet';
-import { BookOpen, ExternalLink } from '../ui/icons';
-import { SettingsGroup, SettingsRow, SettingsSectionLabel } from '../ui/SettingsRows';
+import { ExternalLink } from '../ui/icons';
 import { SpringPressable } from '../ui/SpringPressable';
 import { useTheme } from '../../hooks/useTheme';
 import { SHEET_TILE_CLASS } from '../../constants/sheet';
 
 const SOURCE_URL = 'https://github.com/everkinetic/data';
 const LICENCE_URL = 'https://creativecommons.org/licenses/by-sa/4.0/';
-
-/** Profile's "About": one row, Credits, that opens the sheet below (rendered by the page, last, over it). */
-export function CreditsSection({ onOpen }: { onOpen: () => void }) {
-    return (
-        <>
-            <SettingsSectionLabel>About</SettingsSectionLabel>
-            <SettingsGroup>
-                <SettingsRow Icon={BookOpen} title="Credits" subtitle="Exercise drawings and steps" opens="page" delayMs={0} onPress={onOpen} />
-            </SettingsGroup>
-        </>
-    );
-}
 
 /** A row that opens a web page in the phone's browser. */
 function LinkRow({ title, line, url }: { title: string; line: string; url: string }) {
