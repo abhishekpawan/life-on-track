@@ -22,7 +22,12 @@ export type PlanEntryKind = FoodEntryKind | 'workout';
 export type CheckStatus = 'as_planned' | 'swapped' | 'skipped';
 export type CopyMode = 'fill' | 'replace';
 
-export type UserSettings = Omit<Tables<'user_settings'>, 'slots_enabled'> & { slots_enabled: FoodSlot[] };
+export type UserSettings = Omit<Tables<'user_settings'>, 'slots_enabled' | 'sex' | 'activity_level'> & {
+    slots_enabled: FoodSlot[];
+    /** M5.1: the calorie helper's inputs (null = not set). */
+    sex: Sex | null;
+    activity_level: ActivityLevel | null;
+};
 /** What Profile may change. Times are 'HH:MM' (the database returns 'HH:MM:SS'; both are accepted on write). */
 export type SettingsPatch = Partial<
     Pick<
@@ -40,6 +45,15 @@ export type SettingsPatch = Partial<
         | 'track_water'
         | 'water_goal'
         | 'glass_ml'
+        | 'kcal_target'
+        | 'height_cm'
+        | 'birth_date'
+        | 'sex'
+        | 'activity_level'
+        | 'goal_weight_kg'
+        | 'weekly_loss_kg'
+        | 'track_steps'
+        | 'step_goal'
     >
 >;
 
@@ -270,3 +284,12 @@ export type CatalogueExercise = {
 export type BodyWeight = { day: Day; kg: number };
 /** The glasses of water drunk on a day (a day with no row counts as 0). */
 export type WaterDay = { day: Day; glasses: number };
+
+// M5.1: calorie target and steps (docs/spec/m5-1-contract.md)
+
+export type Sex = 'female' | 'male';
+export const SEXES: readonly Sex[] = ['female', 'male'];
+export type ActivityLevel = 'sedentary' | 'light' | 'moderate' | 'active' | 'very_active';
+export const ACTIVITY_LEVELS: readonly ActivityLevel[] = ['sedentary', 'light', 'moderate', 'active', 'very_active'];
+/** Steps typed for a day (0 when the day has no row). */
+export type StepDay = { day: Day; steps: number };

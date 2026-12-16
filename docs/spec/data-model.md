@@ -17,7 +17,7 @@
 
 | Table | What | Written by |
 |---|---|---|
-| `user_settings` | One row per user: `slots_enabled` (default lunch, dinner), slot times, reminder switches; `track_weight`, `track_water` (default on), `water_goal` (glasses, default 8), `glass_ml` (default 250) | upsert |
+| `user_settings` | One row per user: `slots_enabled` (default lunch, dinner), slot times, reminder switches; `track_weight`, `track_water` (default on), `water_goal` (glasses, default 8), `glass_ml` (default 250); M5.1: `track_steps` (default on), `step_goal` (500–100,000, default 8,000), `kcal_target` (800–6,000, null = not set) and the calorie helper's inputs, all optional: `height_cm` (100–250, one decimal), `birth_date`, `sex` (`female` `male`), `activity_level` (`sedentary` `light` `moderate` `active` `very_active`), `goal_weight_kg` (20–400), `weekly_loss_kg` (0.10–1.00) | upsert |
 | `food_items` | name, serving, kcal, protein_g, notes, is_favourite | insert / update |
 | `meals` + `meal_items` | name, suggested `slots`, notes, is_favourite; items = food item + servings, in order (≤ 30) | `save_meal` |
 | `plan_entries` | day, slot (`breakfast` `lunch` `snacks` `dinner` `workout`), position, kind (`meal` `food` `note` `workout`) + its reference; `servings` only for `food` | insert / update / delete, copy functions |
@@ -29,6 +29,7 @@
 | `week_templates` + `template_entries` | a saved week (weekday 1–7 + slot + entry) | `save_week_as_template`, delete |
 | `body_weights` | one weight a day (`kg`, 20–400, one decimal); key (user_id, day) | upsert / delete |
 | `water_days` | glasses drunk on a day (0–40); key (user_id, day) | upsert |
+| `step_days` | steps typed for a day (0–100,000); key (user_id, day) (M5.1, migration 008) | upsert |
 | `app_logs` | failure log (no client access; `log_event` writes) | `log_event` |
 
 **Eaten in a food slot** = its plan entries if checked `as_planned`; its `swap` entries if `swapped`; nothing if `skipped`;

@@ -479,6 +479,31 @@ export type Database = {
         }
         Relationships: []
       }
+      step_days: {
+        Row: {
+          created_at: string
+          day: string
+          steps: number
+          updated_at: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          day: string
+          steps: number
+          updated_at?: string
+          user_id?: string
+        }
+        Update: {
+          created_at?: string
+          day?: string
+          steps?: number
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       template_entries: {
         Row: {
           food_item_id: string | null
@@ -556,55 +581,82 @@ export type Database = {
       }
       user_settings: {
         Row: {
+          activity_level: string | null
+          birth_date: string | null
           breakfast_time: string
           dinner_time: string
           glass_ml: number
+          goal_weight_kg: number | null
+          height_cm: number | null
+          kcal_target: number | null
           lunch_time: string
           remind_plan_week: boolean
           remind_slots: boolean
           remind_workout: boolean
+          sex: string | null
           slots_enabled: string[]
           snacks_time: string
+          step_goal: number
+          track_steps: boolean
           track_water: boolean
           track_weight: boolean
           updated_at: string
           user_id: string
           water_goal: number
+          weekly_loss_kg: number | null
           workout_reminder_time: string
         }
         ComputedFields: never
         Insert: {
+          activity_level?: string | null
+          birth_date?: string | null
           breakfast_time?: string
           dinner_time?: string
           glass_ml?: number
+          goal_weight_kg?: number | null
+          height_cm?: number | null
+          kcal_target?: number | null
           lunch_time?: string
           remind_plan_week?: boolean
           remind_slots?: boolean
           remind_workout?: boolean
+          sex?: string | null
           slots_enabled?: string[]
           snacks_time?: string
+          step_goal?: number
+          track_steps?: boolean
           track_water?: boolean
           track_weight?: boolean
           updated_at?: string
           user_id?: string
           water_goal?: number
+          weekly_loss_kg?: number | null
           workout_reminder_time?: string
         }
         Update: {
+          activity_level?: string | null
+          birth_date?: string | null
           breakfast_time?: string
           dinner_time?: string
           glass_ml?: number
+          goal_weight_kg?: number | null
+          height_cm?: number | null
+          kcal_target?: number | null
           lunch_time?: string
           remind_plan_week?: boolean
           remind_slots?: boolean
           remind_workout?: boolean
+          sex?: string | null
           slots_enabled?: string[]
           snacks_time?: string
+          step_goal?: number
+          track_steps?: boolean
           track_water?: boolean
           track_weight?: boolean
           updated_at?: string
           user_id?: string
           water_goal?: number
+          weekly_loss_kg?: number | null
           workout_reminder_time?: string
         }
         Relationships: []

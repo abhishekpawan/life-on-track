@@ -22,9 +22,12 @@ export function useSettings(): { settings: UserSettings | undefined; enabledSlot
 /** What a patch changes: the failure log's `which`. */
 function patchKind(patch: SettingsPatch): 'slots' | 'slot_time' | 'reminder' | 'reminder_time' | 'body' {
     if (patch.slots_enabled) return 'slots';
-    if (patch.track_weight !== undefined || patch.track_water !== undefined || patch.water_goal !== undefined || patch.glass_ml !== undefined) {
-        return 'body';
-    }
+    // Weight, water and steps (M5, M5.1) and the calorie target with the helper's inputs (M5.1).
+    const BODY_KEYS: (keyof SettingsPatch)[] = [
+        'track_weight', 'track_water', 'water_goal', 'glass_ml', 'track_steps', 'step_goal',
+        'kcal_target', 'height_cm', 'birth_date', 'sex', 'activity_level', 'goal_weight_kg', 'weekly_loss_kg',
+    ];
+    if (BODY_KEYS.some((key) => patch[key] !== undefined)) return 'body';
     if (patch.remind_slots !== undefined || patch.remind_plan_week !== undefined || patch.remind_workout !== undefined) return 'reminder';
     if (patch.workout_reminder_time !== undefined) return 'reminder_time';
     return 'slot_time';
@@ -38,7 +41,10 @@ function reminderSwitch(patch: SettingsPatch): { type: ReminderType; on: boolean
     return null;
 }
 
-/** Saves Profile's settings: the meal slots and their times (M1), the reminders (M3), and weight and water (M5). One kind of change per patch. */
+/**
+ * Saves Profile's settings: the meal slots and their times (M1), the reminders (M3), weight, water and steps (M5, M5.1) and
+ * the calorie target with its helper inputs (M5.1, saved together in one patch). One kind of change per patch.
+ */
 export function useSettingsActions(): { update: (patch: SettingsPatch) => Promise<boolean> } {
     const act = useAction();
     return {

@@ -55,6 +55,8 @@ export type AnalyticsEvents = {
     // I. Body (weight and water)
     weight_logged: { op: 'add' | 'edit' | 'remove' };
     water_logged: { glasses: number; goal_met: boolean };
+    // J. Calories and steps (M5.1)
+    steps_logged: { goal_met: boolean; how: 'typed' | 'added' };
 };
 
 export type AnalyticsEvent = keyof AnalyticsEvents;

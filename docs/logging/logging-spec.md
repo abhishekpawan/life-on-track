@@ -56,7 +56,7 @@ One row in `public.app_logs`. No client can read or write the table; the app wri
 | Auth | `auth.signout.failed` | warn | `step` `signout`, `google`, `google_fallback`, `storage`, `cache`, `reminders` (the scheduled reminders could not be cancelled). `authFlows.ts`, `googleAuth.ts`, `clearLocalAccountData.ts` |
 | Data | `data.load.failed` | warn | Any react-query load, after its one retry (`op` = the first part of the query key). One `QueryCache.onError` in `queryClient.ts` |
 | Settings | `settings.save.failed` | warn | `which` `analytics` (the usage data switch could not be saved) |
-| Settings | `settings.save.failed` | error | `which` `slots` (the enabled meal slots), `slot_time` (a slot's time), `reminder` (a reminder switch), `reminder_time` (the workout reminder time) or `body` (the weight and water switches, the water goal, the glass size) could not be saved. `useSettingsActions` (the same event is a `warn` for `which` `analytics`) |
+| Settings | `settings.save.failed` | error | `which` `slots` (the enabled meal slots), `slot_time` (a slot's time), `reminder` (a reminder switch), `reminder_time` (the workout reminder time) or `body` (the weight, water and steps switches, the water goal, the glass size, the step goal, the calorie target and its helper inputs) could not be saved. `useSettingsActions` (the same event is a `warn` for `which` `analytics`) |
 | Library | `food.save.failed` | error | `op` `create`, `edit` or `favourite`. `useFoodActions` |
 | Library | `food.remove.failed` | error | Removing a food item failed. `useFoodActions` |
 | Library | `meal.save.failed` | error | `op` `create`, `edit` or `favourite`. `useMealActions` |
@@ -72,7 +72,7 @@ One row in `public.app_logs`. No client can read or write the table; the app wri
 | Sessions | `session.draft.failed` | warn | The in-progress workout draft on the phone could not be read, written or cleared (`op` `read`, `write`, `clear`); the session carries on without it. Session screen (`src/components/session/`) |
 | Reminders | `reminders.sync.failed` | error | The phone's reminders could not be brought in step with the data, so some may be missing or stale: `op` `channel` (creating the Android channel), `cancel`, `schedule`; `count` = reminders it tried to schedule. `src/components/reminders/` |
 | Reminders | `reminders.permission.failed` | warn | Reading or asking for the notification permission threw (`op` `read`, `request`); the reminders stay as they were. `src/lib/notifications.ts` |
-| Body | `body.save.failed` | error | A body weight or the day's water count could not be saved or removed: `op` `weight`, `weight_remove`, `water`. `useBodyActions` |
+| Body | `body.save.failed` | error | A body weight, the day's water count or the day's steps could not be saved or removed: `op` `weight`, `weight_remove`, `water`, `steps`. `useBodyActions` |
 | Other | `analytics.start.failed` | warn | the caught error (PostHog could not start; nothing is logged when there is no key, which is the normal state) |
 
 ### Database, `source = db`

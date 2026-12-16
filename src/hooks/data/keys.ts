@@ -22,6 +22,8 @@ export const keys = {
     /** Body weights and water glasses of `from`..`to` (M5); one root, so a body action refreshes Today and Progress alike. */
     weights: (uid: string | undefined, from: Day, to: Day) => ['body', uid, 'weights', from, to] as const,
     water: (uid: string | undefined, from: Day, to: Day) => ['body', uid, 'water', from, to] as const,
+    /** Steps of `from`..`to` (M5.1), same `body` root. */
+    steps: (uid: string | undefined, from: Day, to: Day) => ['body', uid, 'steps', from, to] as const,
 };
 
 /** The first part of a key; what an action invalidates. */

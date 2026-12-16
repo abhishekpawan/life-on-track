@@ -1,6 +1,6 @@
 import { supabase } from '../lib/supabase';
 import { codedError } from '../lib/appError';
-import type { FoodSlot, SettingsPatch, UserSettings } from '../types/domain';
+import type { ActivityLevel, FoodSlot, SettingsPatch, Sex, UserSettings } from '../types/domain';
 
 async function currentUserId(): Promise<string> {
     // Reads the saved session (no network); row level security still enforces ownership on the server.
@@ -10,10 +10,10 @@ async function currentUserId(): Promise<string> {
     return id;
 }
 
-/** The one cast: the database restricts `slots_enabled` to the four food slots. */
+/** The one cast: the database restricts `slots_enabled` to the four food slots and `sex` / `activity_level` to their unions. */
 const toSettings = (row: unknown): UserSettings => {
-    const r = row as Omit<UserSettings, 'slots_enabled'> & { slots_enabled: string[] };
-    return { ...r, slots_enabled: r.slots_enabled as FoodSlot[] };
+    const r = row as Omit<UserSettings, 'slots_enabled' | 'sex' | 'activity_level'> & { slots_enabled: string[]; sex: string | null; activity_level: string | null };
+    return { ...r, slots_enabled: r.slots_enabled as FoodSlot[], sex: r.sex as Sex | null, activity_level: r.activity_level as ActivityLevel | null };
 };
 
 async function selectSettings(): Promise<UserSettings | null> {

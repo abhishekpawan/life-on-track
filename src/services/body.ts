@@ -1,6 +1,6 @@
 import { supabase } from '../lib/supabase';
 import { codedError } from '../lib/appError';
-import type { BodyWeight, Day, WaterDay } from '../types/domain';
+import type { BodyWeight, Day, StepDay, WaterDay } from '../types/domain';
 import { addDays } from '../utils/date';
 
 /** The longest range one read may ask for (days). */
@@ -50,5 +50,20 @@ export async function listWater(from: Day, to: Day): Promise<WaterDay[]> {
 export async function upsertWater(day: Day, glasses: number): Promise<void> {
     const userId = await currentUserId();
     const { error } = await supabase.from('water_days').upsert({ user_id: userId, day, glasses }, { onConflict: 'user_id,day' });
+    if (error) throw error;
+}
+
+/** The days with steps typed in `from`..`to` (a day with no row is 0 steps), oldest first. */
+export async function listSteps(from: Day, to: Day): Promise<StepDay[]> {
+    checkRange(from, to);
+    const { data, error } = await supabase.from('step_days').select('day, steps').gte('day', from).lte('day', to).order('day', { ascending: true });
+    if (error) throw error;
+    return (data ?? []).map((row) => ({ day: row.day, steps: row.steps }));
+}
+
+/** Sets the day's step count (0 to 100,000; one row per day). */
+export async function upsertSteps(day: Day, steps: number): Promise<void> {
+    const userId = await currentUserId();
+    const { error } = await supabase.from('step_days').upsert({ user_id: userId, day, steps }, { onConflict: 'user_id,day' });
     if (error) throw error;
 }

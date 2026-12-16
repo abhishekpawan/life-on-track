@@ -70,3 +70,19 @@ export const WATER_GLASSES: Range = { min: 0, max: 40 };
 export const WATER_GOAL: Range = { min: 1, max: 30 };
 /** The size of one glass, in ml. */
 export const GLASS_ML: Range = { min: 50, max: 1000 };
+
+// ---- Calorie target (007) ----
+/** The daily calorie target, kcal. */
+export const KCAL_TARGET: Range = { min: 800, max: 6000 };
+/** Height in cm, one decimal. */
+export const HEIGHT_CM: Range = { min: 100, max: 250 };
+/** The earliest birth date the database takes ('YYYY-MM-DD'). */
+export const BIRTH_DATE_MIN = '1900-01-01';
+/** The target weight uses BODY_WEIGHT_KG. Weekly loss pace in kg, two decimals. */
+export const WEEKLY_LOSS_KG: Range = { min: 0.1, max: 1 };
+
+// ---- Steps (008) ----
+/** Steps on one day. */
+export const STEPS_DAY: Range = { min: 0, max: 100_000 };
+/** The daily step goal. */
+export const STEP_GOAL: Range = { min: 500, max: 100_000 };
