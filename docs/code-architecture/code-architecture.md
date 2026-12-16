@@ -30,6 +30,7 @@ src/components/App.tsx  the signed-in app: four tabs and the Profile overlay, sw
 src/components/nav/     TabBar, TabPane (freeze), OverlayHost (sheet-over-bar layer), tabBarInset, ScreenHeader, ProfileButton
 src/components/views/   TodayView, WeekView, ProgressView, LibraryView, ProfileView
 src/components/progress/ Progress tab parts (ThisWeekCard, WeeksChart, MonthCalendar, useProgressScreen, ...)
+src/components/today/body/ Today's Body section (M5): WaterCard (+/- with a delayed save), WeightCard, WeightSheet
 src/components/demo/    ExerciseDemo (looping drawings), DemoSheet (steps), CataloguePicker
 src/components/reminders/ ReminderSync (renders nothing) and useReminderSync: the phone's scheduled reminders
 src/components/ui/      BottomSheet, SpringPressable, YinYang, EmptyState, Skeleton (the auth loader), SettingsPage and rows,
@@ -37,7 +38,7 @@ src/components/ui/      BottomSheet, SpringPressable, YinYang, EmptyState, Skele
 src/components/auth/    GoogleSignInButton
 src/hooks/              useAuth, useBusy, useTheme, useToday, useAppBackHandler, useKeyboardHeight, useSpringPress, useScreenTracking, useAnalyticsSession, ...
 src/hooks/data/         query and action hooks of the data (keys, invalidate, useAction, useSettings, useFood, useMeals, usePlan, useExercises, useWorkouts, useSessions, useSessionActions, ...)
-src/services/           plain async functions over the Supabase client, one file per area (settings, foodItems, meals, plan, checks, exercises, workouts, sessions, progress)
+src/services/           plain async functions over the Supabase client, one file per area (settings, foodItems, meals, plan, checks, exercises, workouts, sessions, progress, body)
 src/lib/                supabase, queryClient, log, errorText, appError, analytics, notifications (expo-notifications), authFlows, googleAuth, savedLogin,
                         clearLocalAccountData, crashHandlers, fetchWithTimeout, requestId
 src/constants/          analyticsEvents, limits (mirrors database checks), sheet, tokens

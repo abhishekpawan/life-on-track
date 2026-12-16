@@ -4,6 +4,7 @@ import { ScreenHeader } from '../nav/ScreenHeader';
 import { useTabBarInset } from '../nav/tabBarInset';
 import { EmptyState } from '../ui/EmptyState';
 import { SpringPressable } from '../ui/SpringPressable';
+import { BodyCard } from '../progress/BodyCard';
 import { MonthCalendar } from '../progress/MonthCalendar';
 import { ProgressSkeleton } from '../progress/ProgressSkeleton';
 import { ThisWeekCard } from '../progress/ThisWeekCard';
@@ -15,8 +16,9 @@ import { formatWeekRange } from '../../utils/date';
 import { isBlank } from '../../utils/progress';
 
 /**
- * Progress: this week so far, the last nine weeks as bars and a month calendar of how each day went. `active`: the tab is
- * showing (its ranges are refetched when it turns true). `onPlanWeek`: switch to the Week tab (the empty state's button).
+ * Progress: this week so far, the last nine weeks as bars, a month calendar of how each day went and, once logged, body weight
+ * and water. `active`: the tab is showing (its ranges are refetched when it turns true). `onPlanWeek`: switch to the Week tab (the
+ * empty state's button).
  */
 export default function ProgressView({ active, onPlanWeek }: { active: boolean; onPlanWeek: () => void }) {
     const tabBarInset = useTabBarInset();
@@ -61,6 +63,7 @@ export default function ProgressView({ active, onPlanWeek }: { active: boolean; 
                         {thisWeek ? <ThisWeekCard week={thisWeek} streak={s.streak} /> : null}
                         <WeeksChart weeks={s.weeks} thisMonday={s.thisMonday} />
                         <MonthCalendar month={s.month} onMonthChange={s.setMonth} days={s.monthDays} today={s.today} />
+                        <BodyCard today={s.today} thisMonday={s.thisMonday} />
                     </>
                 )}
             </ScrollView>

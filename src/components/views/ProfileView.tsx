@@ -3,6 +3,7 @@ import { Alert, Text, View } from 'react-native';
 import { LogOut } from '../ui/icons';
 import { Avatar } from '../ui/Avatar';
 import { SettingsPage } from '../ui/SettingsPage';
+import { BodySection } from '../profile/BodySection';
 import { CreditsSection, CreditsSheet } from '../profile/CreditsSection';
 import { MealSlotsSection } from '../profile/MealSlotsSection';
 import { RemindersSection } from '../profile/RemindersSection';
@@ -15,7 +16,7 @@ import { appVersionLabel } from '../../utils/appVersion';
 import { CARD_SHADOW } from '../../constants/tokens';
 
 /**
- * Profile, opened from the avatar button on Today: who is signed in, the meal slots, the reminders, the credits, Sign out and the app
+ * Profile, opened from the avatar button on Today: who is signed in, the meal slots, the reminders, body weight and water, the credits, Sign out and the app
  * version. (Appearance follows the phone, so there is nothing to set.)
  */
 export default function ProfileView({ onBack }: { onBack: () => void }) {
@@ -57,6 +58,7 @@ export default function ProfileView({ onBack }: { onBack: () => void }) {
 
             <MealSlotsSection />
             <RemindersSection />
+            <BodySection />
             <CreditsSection onOpen={() => setCreditsOpen(true)} />
 
             <SettingsSectionLabel>Account</SettingsSectionLabel>

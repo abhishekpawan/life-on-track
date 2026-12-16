@@ -72,6 +72,7 @@ One row in `public.app_logs`. No client can read or write the table; the app wri
 | Sessions | `session.draft.failed` | warn | The in-progress workout draft on the phone could not be read, written or cleared (`op` `read`, `write`, `clear`); the session carries on without it. Session screen (`src/components/session/`) |
 | Reminders | `reminders.sync.failed` | error | The phone's reminders could not be brought in step with the data, so some may be missing or stale: `op` `channel` (creating the Android channel), `cancel`, `schedule`; `count` = reminders it tried to schedule. `src/components/reminders/` |
 | Reminders | `reminders.permission.failed` | warn | Reading or asking for the notification permission threw (`op` `read`, `request`); the reminders stay as they were. `src/lib/notifications.ts` |
+| Body | `body.save.failed` | error | A body weight or the day's water count could not be saved or removed: `op` `weight`, `weight_remove`, `water`. `useBodyActions` |
 | Other | `analytics.start.failed` | warn | the caught error (PostHog could not start; nothing is logged when there is no key, which is the normal state) |
 
 ### Database, `source = db`

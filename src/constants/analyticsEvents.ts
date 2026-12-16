@@ -52,6 +52,9 @@ export type AnalyticsEvents = {
     reminder_changed: { type: ReminderType; on: boolean };
     notification_permission: { granted: boolean };
     reminder_opened: { type: ReminderType };
+    // I. Body (weight and water)
+    weight_logged: { op: 'add' | 'edit' | 'remove' };
+    water_logged: { glasses: number; goal_met: boolean };
 };
 
 export type AnalyticsEvent = keyof AnalyticsEvents;

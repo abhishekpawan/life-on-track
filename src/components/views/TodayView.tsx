@@ -7,6 +7,8 @@ import { useTabBarInset } from '../nav/tabBarInset';
 import { Plus } from '../ui/icons';
 import { SpringPressable } from '../ui/SpringPressable';
 import { FoodPicker } from '../picker/FoodPicker';
+import { BodyToday } from '../today/body/BodyToday';
+import { WeightSheet } from '../today/body/WeightSheet';
 import { CheckSheet } from '../today/CheckSheet';
 import { DayBalance } from '../today/DayBalance';
 import { NutritionLine } from '../today/NutritionLine';
@@ -27,7 +29,7 @@ import { SCREEN_PADDING_HORIZONTAL } from '../../constants/tokens';
 import { SLOT_LABEL, type CheckStatus, type FoodChoice, type FoodSlot } from '../../types/domain';
 import { currentSlot, formatDayShort, formatDayLong } from '../../utils/date';
 
-const REFRESH_ROOTS = ['settings', 'food-items', 'meals', 'plan', 'checks', 'exercises', 'workouts', 'sessions'] as const;
+const REFRESH_ROOTS = ['settings', 'food-items', 'meals', 'plan', 'checks', 'exercises', 'workouts', 'sessions', 'body'] as const;
 
 /** Today: the day's meal slots and workout to tick off, with the day's balance on top. The profile button opens Profile. */
 export default function TodayView({ onProfilePress }: { onProfilePress: () => void }) {
@@ -42,6 +44,7 @@ export default function TodayView({ onProfilePress }: { onProfilePress: () => vo
     const plan = usePlanActions();
     const checkHint = useCheckHint();
     const [refreshing, setRefreshing] = useState(false);
+    const [weightOpen, setWeightOpen] = useState(false);
     const workoutFlow = useWorkoutFlow(today, wk, checkHint.dismiss);
     const hintAt = data.slots.findIndex((s) => s.planned.length > 0 && !s.check);
     // The one-time check hint sits under the first meal that can be ticked, else under the first workout that can.
@@ -147,6 +150,7 @@ export default function TodayView({ onProfilePress }: { onProfilePress: () => vo
                             <Text className="text-base font-semibold text-gray-900 dark:text-white ml-2">Add something I ate</Text>
                         </SpringPressable>
                         <WorkoutSection wk={wk} flow={workoutFlow} foods={data.foods} meals={data.meals} hintEntryId={hintEntryId} />
+                        <BodyToday today={today} onLogWeight={() => setWeightOpen(true)} />
                     </>
                 )}
             </ScrollView>
@@ -163,6 +167,7 @@ export default function TodayView({ onProfilePress }: { onProfilePress: () => vo
             />
             <FoodPicker visible={flow.sheet === 'pick'} title={pickTitle} slot={flow.slot} allowNote onPick={pick} onClose={flow.close} />
             <WorkoutSheets today={today} wk={wk} flow={workoutFlow} foods={data.foods} meals={data.meals} />
+            <WeightSheet visible={weightOpen} today={today} onClose={() => setWeightOpen(false)} />
         </View>
     );
 }

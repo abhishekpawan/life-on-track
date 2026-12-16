@@ -57,6 +57,7 @@ export function useProgressScreen(active: boolean): {
                 monthRange.refetch(),
                 queryClient.invalidateQueries({ queryKey: ['food-items'] }),
                 queryClient.invalidateQueries({ queryKey: ['meals'] }),
+                queryClient.invalidateQueries({ queryKey: ['body'] }),
             ]);
         } finally {
             setRefreshing(false);

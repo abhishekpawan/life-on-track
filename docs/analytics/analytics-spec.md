@@ -51,6 +51,8 @@
 | `activity_logged` | Something done without a plan was logged on Today | `kind` (`workout` or `exercise`), `has_duration` (a duration was entered) |
 | `activity_removed` | A logged activity was removed | none |
 | `demo_opened` | A catalogue demo (drawings and steps) was opened | `where` (`editor` or `session`) |
+| `weight_logged` | A body weight was saved or removed | `op` (`add`, `edit` or `remove`) |
+| `water_logged` | The day's water count was saved (after the taps settle) | `glasses` (the count), `goal_met` (it reached the daily goal) |
 | `reminder_changed` | Profile: a reminder switch was saved | `type` (`slots`, `plan_week` or `workout`), `on` |
 | `notification_permission` | The phone's "allow notifications" question was answered (asked when a reminder is first switched on) | `granted` |
 | `reminder_opened` | A reminder was tapped and opened the app | `type` (`slots`, `plan_week` or `workout`) |
