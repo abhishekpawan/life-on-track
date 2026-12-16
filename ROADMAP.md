@@ -10,7 +10,10 @@ Scope and screens: `docs/spec/product-spec.md`.
 | M2 Exercise | Exercises, workouts, workout row in Week, workout card and session screen in Today, ad-hoc activity | Built 2026-12-15 (build 0.1.0 (2)), owner testing on the phone | [m2-contract](./docs/spec/m2-contract.md), [product-spec](./docs/spec/product-spec.md) |
 | M3 Progress and reminders | Progress tab, local reminders with switches | Built 2026-12-15 (build 0.1.0 (3)), owner testing on the phone | [m3-contract](./docs/spec/m3-contract.md), [product-spec](./docs/spec/product-spec.md) |
 | M4 Exercise demos | Exercise catalogue with step-by-step instructions and a looping offline demo | Built 2026-12-15 (build 0.1.0 (4)), owner testing on the phone; source Everkinetic, CC BY-SA 4.0 | [m4-contract](./docs/spec/m4-contract.md), [product-spec](./docs/spec/product-spec.md) |
-| Later | Home-screen widget, grocery list, AI nutrition fill, body weight, water | Not Started | |
+| M5 Body weight and water | Weight and water cards on Today, Body settings in Profile, weight trend and water in Progress | In Progress (contract 2026-12-16; migration 006 applied) | [m5-contract](./docs/spec/m5-contract.md) |
+| M6 Grocery list | Ingredients on food items; a week's shopping list from the plan, merged, with extras and ticks | Planned (decided 2026-12-16: from ingredients) | |
+| M7 Home-screen widget | Today's slots and workout with their ticks and the day balance; tap opens Today (read-only) | Planned (decided 2026-12-16) | |
+| M8 AI nutrition fill | "Fill with AI" for kcal and protein in the food item editor: Claude Haiku through a Supabase Edge Function holding the API key | Planned (decided 2026-12-16; needs the owner's Anthropic API key) | |
 
 Cross-cutting docs: [logging](./docs/logging/logging-spec.md), [analytics](./docs/analytics/analytics-spec.md) (off).
 

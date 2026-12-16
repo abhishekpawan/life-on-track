@@ -1,6 +1,6 @@
 # Data model
 
-**Last updated:** 2026-12-14. Source of truth: `supabase/migrations/001`–`005`. Generated types: `src/types/database.ts`
+**Last updated:** 2026-12-16. Source of truth: `supabase/migrations/001`–`006`. Generated types: `src/types/database.ts`
 (regenerate after every migration). Supabase project: "Life on Track", ref `exuaaicsclftithfjubz`, `ap-southeast-1`.
 
 ## Rules
@@ -17,7 +17,7 @@
 
 | Table | What | Written by |
 |---|---|---|
-| `user_settings` | One row per user: `slots_enabled` (default lunch, dinner), slot times, reminder switches | upsert |
+| `user_settings` | One row per user: `slots_enabled` (default lunch, dinner), slot times, reminder switches; `track_weight`, `track_water` (default on), `water_goal` (glasses, default 8), `glass_ml` (default 250) | upsert |
 | `food_items` | name, serving, kcal, protein_g, notes, is_favourite | insert / update |
 | `meals` + `meal_items` | name, suggested `slots`, notes, is_favourite; items = food item + servings, in order (≤ 30) | `save_meal` |
 | `plan_entries` | day, slot (`breakfast` `lunch` `snacks` `dinner` `workout`), position, kind (`meal` `food` `note` `workout`) + its reference; `servings` only for `food` | insert / update / delete, copy functions |
@@ -27,6 +27,8 @@
 | `workouts` + `workout_exercises` | name, notes; exercises in order with targets (sets, reps, kg, seconds, metres, rest) | `save_workout` |
 | `workout_sessions` + `session_sets` | a planned workout checked off (one per plan entry) or an ad-hoc activity; status `done` / `partial` / `skipped`; sets | `save_session` |
 | `week_templates` + `template_entries` | a saved week (weekday 1–7 + slot + entry) | `save_week_as_template`, delete |
+| `body_weights` | one weight a day (`kg`, 20–400, one decimal); key (user_id, day) | upsert / delete |
+| `water_days` | glasses drunk on a day (0–40); key (user_id, day) | upsert |
 | `app_logs` | failure log (no client access; `log_event` writes) | `log_event` |
 
 **Eaten in a food slot** = its plan entries if checked `as_planned`; its `swap` entries if `swapped`; nothing if `skipped`;

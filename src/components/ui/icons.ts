@@ -60,3 +60,6 @@ export { default as Bell } from 'lucide-react-native/icons/bell';
 export { default as BellOff } from 'lucide-react-native/icons/bell-off';
 export { default as ChartColumn } from 'lucide-react-native/icons/chart-column';
 export { default as Flame } from 'lucide-react-native/icons/flame';
+// M5: body weight and water
+export { default as Droplet } from 'lucide-react-native/icons/droplet';
+export { default as Scale } from 'lucide-react-native/icons/scale';

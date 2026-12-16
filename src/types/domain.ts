@@ -36,6 +36,10 @@ export type SettingsPatch = Partial<
         | 'remind_plan_week'
         | 'remind_workout'
         | 'workout_reminder_time'
+        | 'track_weight'
+        | 'track_water'
+        | 'water_goal'
+        | 'glass_ml'
     >
 >;
 
@@ -257,3 +261,12 @@ export type CatalogueExercise = {
     equipment: string[];
     steps: string[];
 };
+
+// ------------------------------------------------------------------------------------------------------------------------
+// M5: body weight and water (docs/spec/m5-contract.md)
+// ------------------------------------------------------------------------------------------------------------------------
+
+/** One day's weight (at most one per day), kilograms with one decimal. */
+export type BodyWeight = { day: Day; kg: number };
+/** The glasses of water drunk on a day (a day with no row counts as 0). */
+export type WaterDay = { day: Day; glasses: number };

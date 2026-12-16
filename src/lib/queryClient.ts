@@ -55,10 +55,10 @@ export const PERSIST_MAX_ITEMS = 3000;
 
 // The first part of a query key (`['plan', userId, week]` -> 'plan') decides what is saved. Only these roots are: the
 // library, the week plan, the check-offs, exercises, workouts, sessions, templates, settings and Progress's ranges. Anything else stays in
-// memory. M1 added settings, food-items, meals, plan, checks and templates; M2 exercises, workouts and sessions; M3 progress
+// memory. M1 added settings, food-items, meals, plan, checks and templates; M2 exercises, workouts and sessions; M3 progress; M5 body
 // (src/hooks/data/keys.ts).
 export const PERSISTED_QUERY_ROOTS = [
-    'settings', 'food-items', 'meals', 'plan', 'checks', 'exercises', 'workouts', 'sessions', 'templates', 'progress',
+    'settings', 'food-items', 'meals', 'plan', 'checks', 'exercises', 'workouts', 'sessions', 'templates', 'progress', 'body',
 ] as const;
 
 export function shouldPersistQuery(queryKey: readonly unknown[], status: string, data?: unknown): boolean {

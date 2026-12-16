@@ -19,10 +19,13 @@ export const keys = {
         ['sessions', uid, 'last', before, [...exerciseIds].sort().join(',')] as const,
     /** Progress: the plan, checks, eaten entries and sessions of `from`..`to` (at most 100 days). Not invalidated by actions. */
     progress: (uid: string | undefined, from: Day, to: Day) => ['progress', uid, from, to] as const,
+    /** Body weights and water glasses of `from`..`to` (M5); one root, so a body action refreshes Today and Progress alike. */
+    weights: (uid: string | undefined, from: Day, to: Day) => ['body', uid, 'weights', from, to] as const,
+    water: (uid: string | undefined, from: Day, to: Day) => ['body', uid, 'water', from, to] as const,
 };
 
 /** The first part of a key; what an action invalidates. */
-export type QueryRoot = 'settings' | 'food-items' | 'meals' | 'plan' | 'checks' | 'templates' | 'exercises' | 'workouts' | 'sessions' | 'progress';
+export type QueryRoot = 'settings' | 'food-items' | 'meals' | 'plan' | 'checks' | 'templates' | 'exercises' | 'workouts' | 'sessions' | 'progress' | 'body';
 
 /** How long loaded data counts as fresh (it is refetched in the background after this). */
 export const STALE_MS = 60_000;

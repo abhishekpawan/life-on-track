@@ -20,8 +20,11 @@ export function useSettings(): { settings: UserSettings | undefined; enabledSlot
 }
 
 /** What a patch changes: the failure log's `which`. */
-function patchKind(patch: SettingsPatch): 'slots' | 'slot_time' | 'reminder' | 'reminder_time' {
+function patchKind(patch: SettingsPatch): 'slots' | 'slot_time' | 'reminder' | 'reminder_time' | 'body' {
     if (patch.slots_enabled) return 'slots';
+    if (patch.track_weight !== undefined || patch.track_water !== undefined || patch.water_goal !== undefined || patch.glass_ml !== undefined) {
+        return 'body';
+    }
     if (patch.remind_slots !== undefined || patch.remind_plan_week !== undefined || patch.remind_workout !== undefined) return 'reminder';
     if (patch.workout_reminder_time !== undefined) return 'reminder_time';
     return 'slot_time';
@@ -35,18 +38,19 @@ function reminderSwitch(patch: SettingsPatch): { type: ReminderType; on: boolean
     return null;
 }
 
-/** Saves Profile's settings: the meal slots and their times (M1), the reminder switches and the workout reminder time (M3). */
+/** Saves Profile's settings: the meal slots and their times (M1), the reminders (M3), and weight and water (M5). One kind of change per patch. */
 export function useSettingsActions(): { update: (patch: SettingsPatch) => Promise<boolean> } {
     const act = useAction();
     return {
         update: async (patch) => {
             const which = patchKind(patch);
             const reminders = which === 'reminder' || which === 'reminder_time';
+            const what = which === 'body' ? 'your settings' : reminders ? 'your reminders' : 'your meal slots';
             const result = await act({
-                what: reminders ? 'Saving your reminders' : 'Saving your meal slots',
+                what: `Saving ${what}`,
                 roots: ['settings'],
                 run: () => updateSettings(patch),
-                failMessage: reminders ? "Couldn't save your reminders. Try again." : "Couldn't save your meal slots. Try again.",
+                failMessage: `Couldn't save ${what}. Try again.`,
                 onError: (error) => log.error('settings.save.failed', 'Saving the settings failed', { which, error }),
                 onSuccess: () => {
                     if (patch.slots_enabled) track('slots_changed', { enabled: patch.slots_enabled.length });

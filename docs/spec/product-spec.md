@@ -108,7 +108,10 @@ hidden tabs stay mounted and frozen.
 | **M2 Exercise** | Exercises, workouts, workout row in Week, workout card and session screen in Today, ad-hoc activity | Plan and log a workout week on the phone |
 | **M3 Progress and reminders** | Progress tab, local reminders with switches | Reminders fire on the phone |
 | **M4 Exercise demos** (week 2) | A catalogue of exercises with step-by-step instructions and a looping demo (frames or animation), stored for offline use; "add from catalogue" in the exercise form. Source (licence check 2026-12-15): **Everkinetic**, CC BY-SA 4.0, 268 exercises with start and end line drawings and steps, bundled; credit in Profile. Not free-exercise-db (its photos are not cleared). Detail: `m4-contract.md` | Pick an exercise and watch its demo offline |
-| Later | Home-screen widget for today, grocery list (needs ingredients), AI nutrition fill, body weight, water | |
+| **M5 Body weight and water** | Weight and water on Today, settings in Profile, trends in Progress (`m5-contract.md`) | Log a week of weight and water |
+| **M6 Grocery list** | Ingredients on food items; a week's shopping list from the plan | Shop from the list |
+| **M7 Home-screen widget** | Today at a glance; tap opens Today | See today on the home screen |
+| **M8 AI nutrition fill** | kcal and protein filled by Claude through a Supabase Edge Function | Fill a home dish's nutrition |
 
 ## 5. Rules carried over from FridgeOwl
 

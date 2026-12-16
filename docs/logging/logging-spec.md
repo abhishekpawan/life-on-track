@@ -1,6 +1,6 @@
 # Logging spec: what we log and why
 
-**Last updated:** 2026-12-15
+**Last updated:** 2026-12-16
 
 **Status:** built and live (migrations 001 and 005, applied to the "Life on Track" project). The app writes to `app_logs` through `log_event`; the nightly clean-up job runs. There are no edge functions, no alerts and no archive: this is the app's own failure log only. Product analytics is separate (`docs/analytics/analytics-spec.md`).
 
@@ -56,7 +56,7 @@ One row in `public.app_logs`. No client can read or write the table; the app wri
 | Auth | `auth.signout.failed` | warn | `step` `signout`, `google`, `google_fallback`, `storage`, `cache`, `reminders` (the scheduled reminders could not be cancelled). `authFlows.ts`, `googleAuth.ts`, `clearLocalAccountData.ts` |
 | Data | `data.load.failed` | warn | Any react-query load, after its one retry (`op` = the first part of the query key). One `QueryCache.onError` in `queryClient.ts` |
 | Settings | `settings.save.failed` | warn | `which` `analytics` (the usage data switch could not be saved) |
-| Settings | `settings.save.failed` | error | `which` `slots` (the enabled meal slots), `slot_time` (a slot's time), `reminder` (a reminder switch) or `reminder_time` (the workout reminder time) could not be saved. `useSettingsActions` (the same event is a `warn` for `which` `analytics`) |
+| Settings | `settings.save.failed` | error | `which` `slots` (the enabled meal slots), `slot_time` (a slot's time), `reminder` (a reminder switch), `reminder_time` (the workout reminder time) or `body` (the weight and water switches, the water goal, the glass size) could not be saved. `useSettingsActions` (the same event is a `warn` for `which` `analytics`) |
 | Library | `food.save.failed` | error | `op` `create`, `edit` or `favourite`. `useFoodActions` |
 | Library | `food.remove.failed` | error | Removing a food item failed. `useFoodActions` |
 | Library | `meal.save.failed` | error | `op` `create`, `edit` or `favourite`. `useMealActions` |

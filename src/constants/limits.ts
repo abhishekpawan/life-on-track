@@ -60,3 +60,13 @@ export const SET_DISTANCE_M: Range = { min: 0, max: 200_000 };
 
 // ---- Templates (004) ----
 export const TEMPLATE_NAME_MAX = 40;
+
+// ---- Body weight and water (006) ----
+/** A body weight in kilograms, one decimal (WEIGHT_KG above is a lifted weight). */
+export const BODY_WEIGHT_KG: Range = { min: 20, max: 400 };
+/** Glasses on one day. */
+export const WATER_GLASSES: Range = { min: 0, max: 40 };
+/** The daily water goal, in glasses. */
+export const WATER_GOAL: Range = { min: 1, max: 30 };
+/** The size of one glass, in ml. */
+export const GLASS_ML: Range = { min: 50, max: 1000 };
