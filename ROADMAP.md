@@ -1,6 +1,6 @@
 # Roadmap
 
-**Last updated:** 2026-12-15
+**Last updated:** 2026-12-16
 Scope and screens: `docs/spec/product-spec.md`.
 
 | Milestone | Contents | Status | Doc |
@@ -16,14 +16,19 @@ Cross-cutting docs: [logging](./docs/logging/logging-spec.md), [analytics](./doc
 
 **Status vocabulary:** `Not Started` → `Planned` → `In Progress` → `Shipped` → `Blocked` (+ reason) → `Deprecated`.
 
-## Open items (2026-12-15)
+## Open items (2026-12-16)
 
-- **M2 Exercise built** to `docs/spec/m2-contract.md` (data layer, then Library, Week, Today and the session screen); the owner's phone test of planning and logging a workout week is still open.
-- **M3 built** 2026-12-15 to `docs/spec/m3-contract.md` (no migration; new package `expo-notifications`; Progress and Reminders built in parallel). Next: the owner switches reminders on in Profile and checks they fire on the phone; then M4.
-- Owner feedback on M1 from real use may come first: fix it before M2.
-- Delete the old app's four unused OAuth clients in Google Cloud project `life-on-track-498817` (needs the browser extension on the PC; only the two "Life on Track 2026" clients are in use). Optional: rotate the web client secret (it appeared in one session's tool output) and push it with `supabase config push`.
-- Copy the upload keystore and the three `LIFEONTRACK_UPLOAD_*` lines to the Mac (`scp pc:C:/Users/USER/keys/lifeontrack-upload.jks ~/keys/`).
-- Small clean-up: two copies of `useKeyboardHeight` become one shared hook (in M2 stage A).
-- **M4 built** 2026-12-15 to `docs/spec/m4-contract.md`: 268 bundled exercises (5.4 MB of drawings), editor and session demos, Credits in Profile. Rebuild the catalogue with `node scripts/build-catalogue.cjs <extracted dist folder>` (pinned commit in the script).
-- M4 licence check done 2026-12-15: Everkinetic (CC BY-SA 4.0, drawings and steps) chosen by the owner; free-exercise-db's photos are not cleared (its issue 13), so it is not used.
-
+- **All four milestones built** (M1 to M4, build 0.1.0 (4) on the phone). Next: the owner's real use on the phone, then fixes
+  from that feedback.
+  - M1/M2: plan and tick off a week of meals and workouts (meal editor, copy and templates, swaps, dark mode and the session
+    screen are not yet checked on the phone).
+  - M3: switch a reminder on in Profile and see it fire (the milestone's "done when"); Progress with real data.
+  - M4: start exercises from the catalogue; "How to" in a session.
+- Copy the upload keystore and the three `LIFEONTRACK_UPLOAD_*` lines to the Mac, from the Mac
+  (`scp pc:C:/Users/USER/keys/lifeontrack-upload.jks ~/keys/`); the PC cannot reach the Mac (its hotspot address changes).
+- Optional: rotate the Google web client secret (it appeared in one session's tool output) and push it with
+  `supabase config push`.
+- Done 2026-12-16: the old app's four OAuth clients deleted in Google Cloud project `life-on-track-498817` (restorable until
+  about 2027-01-15); only "Life on Track 2026 - Web (Supabase)" and "- Android upload key" remain.
+- M4 source: Everkinetic (CC BY-SA 4.0); free-exercise-db's photos are not cleared (its issue 13), so it is not used.
+  Rebuild the catalogue with `node scripts/build-catalogue.cjs <extracted dist folder>` (pinned commit in the script).
