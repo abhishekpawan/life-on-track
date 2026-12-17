@@ -19,9 +19,11 @@ export function useWaterCount(today: Day): {
     add: (delta: number) => void;
     canRemove: boolean;
     canAdd: boolean;
+    /** The saved count or the goal is still loading (the goal-reached pulse waits for both). */
+    isLoading: boolean;
 } {
-    const { settings } = useSettings();
-    const { glassesOn } = useWaterDays(today, today);
+    const { settings, isLoading: settingsLoading } = useSettings();
+    const { glassesOn, isLoading: waterLoading } = useWaterDays(today, today);
     const { setGlasses } = useBodyActions();
     const saved = glassesOn(today);
     const [pending, setPending] = useState<number | null>(null);
@@ -74,5 +76,6 @@ export function useWaterCount(today: Day): {
         add,
         canRemove: count > WATER_GLASSES.min,
         canAdd: count < WATER_GLASSES.max,
+        isLoading: settingsLoading || waterLoading,
     };
 }

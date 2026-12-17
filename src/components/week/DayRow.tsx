@@ -1,9 +1,11 @@
 import React, { type ReactNode } from 'react';
 import { Text, View } from 'react-native';
+import Animated from 'react-native-reanimated';
 import { Plus } from '../ui/icons';
 import { SpringPressable } from '../ui/SpringPressable';
 import { CHIP_HEIGHT } from '../plan/EntryChip';
 import { useTheme } from '../../hooks/useTheme';
+import { layoutChange } from '../../utils/motion';
 
 const LABEL_WIDTH = 76;
 
@@ -37,16 +39,19 @@ export function DayRow({ label, first, children, count, emptyText, addLabel, onA
             <View className="flex-1 flex-row flex-wrap items-center" style={{ gap: 6 }}>
                 {children}
                 {showEmptyText ? <Text className="text-sm text-gray-400 dark:text-gray-500 mr-1">{emptyText}</Text> : null}
-                <SpringPressable
-                    delayMs={0}
-                    onPress={onAdd}
-                    accessibilityLabel={addLabel}
-                    className="flex-row items-center justify-center rounded-full border border-dashed border-gray-300 dark:border-gray-600"
-                    style={{ height: CHIP_HEIGHT, minWidth: CHIP_HEIGHT, paddingHorizontal: showAdd ? 12 : 0 }}
-                >
-                    <Plus size={15} color={muted} />
-                    {showAdd ? <Text className="text-sm font-medium text-gray-500 dark:text-gray-400 ml-1">Add</Text> : null}
-                </SpringPressable>
+                {/* The + slides along when chips are added or removed before it. */}
+                <Animated.View layout={layoutChange}>
+                    <SpringPressable
+                        delayMs={0}
+                        onPress={onAdd}
+                        accessibilityLabel={addLabel}
+                        className="flex-row items-center justify-center rounded-full border border-dashed border-gray-300 dark:border-gray-600"
+                        style={{ height: CHIP_HEIGHT, minWidth: CHIP_HEIGHT, paddingHorizontal: showAdd ? 12 : 0 }}
+                    >
+                        <Plus size={15} color={muted} />
+                        {showAdd ? <Text className="text-sm font-medium text-gray-500 dark:text-gray-400 ml-1">Add</Text> : null}
+                    </SpringPressable>
+                </Animated.View>
             </View>
         </View>
     );

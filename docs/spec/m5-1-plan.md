@@ -64,6 +64,9 @@ Profile becomes a short menu; each group is its own page with the same header an
 
 ## E. Subtle motion (a few places, all off under "reduce motion")
 
+Built 2026-12-17 (round 2, `m5-1-contract.md` section 5). The switches stay the phone's own: Android already slides and
+fades them, so they did not change. Today's cards also slide when one grows, like Week's.
+
 The app already has: spring press on buttons, the day-balance ring fill, the check animation, sheets and toasts. Added, each
 about 150 to 350 ms and only where it explains a change:
 - **Switches** slide and change colour; **selected tab** gets a short colour and icon lift.

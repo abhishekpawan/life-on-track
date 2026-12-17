@@ -160,3 +160,33 @@ lines (split first); React Compiler rules; `SpringPressable` with `delayMs={0}` 
 colours from `useTheme()` / `gray-*` only, green only for a goal met; Tailwind text sizes; icons from `icons.ts` (a missing
 one: tell the orchestrator, who adds the line). No new packages; no commits, builds, database changes or device use.
 Report: files changed, checks run with results, and every decision made on your own.
+
+## 5. Round 2: subtle motion (plan section E)
+
+Fixed by the orchestrator on 2026-12-17 before the build. No new packages: Reanimated 4 (already used by the day-balance ring
+and the check animation). Every animation is 150 to 350 ms, eases out, never loops, and is skipped under the phone's "remove
+animations" setting. The look does not change: no colours, sizes or spacing move, only how changes arrive.
+
+**Shared helpers (in place, agents use them and do not change them):**
+- `src/constants/motion.ts`: `MOTION` (`fast` 150, `base` 250, `slow` 350, `stagger` 40, `staggerMax` 6, `enterWindow` 900)
+  and `EASE_OUT`.
+- `src/utils/motion.ts`: `fadeUp(index)`, `chipEnter`, `chipExit`, `layoutChange`, `pageEnter`, `pageExit` (Reanimated layout
+  animations with `ReduceMotion.System`). Put them on a Reanimated `Animated.View` that carries only `style` and animation
+  props: wrap the existing view (no `className` on it, never on a `SpringPressable`).
+- `src/hooks/useStaggerIn.ts`: `useStaggerIn(ready)` returns `enter(index)` for a screen's first-show fade-up.
+- `src/hooks/useCountUp.ts`: `useCountUp(value)`, a whole number that eases to a new value (display only).
+- `src/components/ui/ProgressBar.tsx`: the thin bar, easing to its new fill; `goalMet` (undefined while loading) pulses once
+  with a light haptic when the goal is reached.
+
+**Who does what (disjoint files):**
+- **Orchestrator:** the helpers; `WaterCard`, `StepsCard`, `NutritionLine` (bars become `ProgressBar`, numbers `useCountUp`;
+  calories get no pulse); docs.
+- **Agent N (navigation):** `nav/TabBar.tsx` (selected tab: indicator grows in, icon and label lift 2 px and change colour);
+  `App.tsx` (Profile slides in from the right and out); `views/ProfileView.tsx`, `profile/ProfilePages.tsx`,
+  `profile/ProfilePage.tsx` (a page slides in over the menu, and out on Back).
+- **Agent L (lists):** `views/TodayView.tsx`, `views/WeekView.tsx`, `views/ProgressView.tsx`, `views/LibraryView.tsx` and the
+  row or card files they render, `week/DayCard.tsx`, `week/DayRow.tsx`, `today/SlotCard.tsx` (first-show stagger; chips fade
+  in and out and the rest slide; a Week day card grows smoothly).
+
+**Not in this round:** the switches stay the phone's own (Android already slides and fades them); a change to their look is
+shown to the owner first. The yin-yang spin stays the only looping motion.

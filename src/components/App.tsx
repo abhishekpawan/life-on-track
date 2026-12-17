@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { usePathname } from 'expo-router';
+import Animated from 'react-native-reanimated';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import TodayView from './views/TodayView';
@@ -15,6 +16,7 @@ import { useAppBackHandler } from '../hooks/useAppBackHandler';
 import { useScreenTracking } from '../hooks/useScreenTracking';
 import { useReminderTaps } from '../hooks/useReminderTaps';
 import { ReminderSync } from './reminders/ReminderSync';
+import { pageEnter, pageExit } from '../utils/motion';
 
 export type Tab = 'today' | 'week' | 'progress' | 'library';
 /** A screen opened over the tabs (the tab bar included). */
@@ -30,7 +32,7 @@ const Z_PROFILE = 30;
  * hidden ones are frozen (TabPane), so switching is instant and each keeps its scroll position. The panes fill the whole screen
  * and the tab bar is drawn over their bottom edge (each tab pads its content by `useTabBarInset()`). While a sheet or full-screen
  * editor is open anywhere in a pane (`useOverlayLayer`), the panes are drawn above the bar, so it covers the bar too. Profile is
- * drawn over the tabs and the tab bar (padded above the navigation bar) and closes with its back arrow or the Back button.
+ * drawn over the tabs and the tab bar (padded above the navigation bar), slides in from the right, and closes (sliding back out) with its back arrow or the Back button.
  * `ReminderSync` (renders nothing) keeps the phone's scheduled reminders in step with the data; a tapped reminder opens its tab.
  */
 export const App = () => (
@@ -77,15 +79,20 @@ function AppScreens() {
                 <ReminderSync />
 
                 {overlay === 'profile' && (
-                    // Padded above the Android navigation bar, as the tab bar is, so a page (and any sheet on it) ends above it.
-                    <View
-                        style={[StyleSheet.absoluteFill, { paddingBottom: insets.bottom, zIndex: Z_PROFILE, elevation: Z_PROFILE }]}
-                        className="bg-gray-50 dark:bg-gray-950"
+                    // Slides in from the right and back out (Reanimated carries only style and the animations, the inner view the
+                    // classes). Padded above the Android navigation bar, as the tab bar is, so a page (and any sheet on it) ends above it;
+                    // the padding is on the inner view so its background fills it.
+                    <Animated.View
+                        entering={pageEnter}
+                        exiting={pageExit}
+                        style={[StyleSheet.absoluteFill, { zIndex: Z_PROFILE, elevation: Z_PROFILE }]}
                     >
-                        <SheetContainerPadContext.Provider value={insets.bottom}>
-                            <ProfileView onBack={() => setOverlay(null)} />
-                        </SheetContainerPadContext.Provider>
-                    </View>
+                        <View className="flex-1 bg-gray-50 dark:bg-gray-950" style={{ paddingBottom: insets.bottom }}>
+                            <SheetContainerPadContext.Provider value={insets.bottom}>
+                                <ProfileView onBack={() => setOverlay(null)} />
+                            </SheetContainerPadContext.Provider>
+                        </View>
+                    </Animated.View>
                 )}
             </View>
         </SafeAreaView>

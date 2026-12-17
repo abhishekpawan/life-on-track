@@ -1,5 +1,6 @@
 import React from 'react';
 import { RefreshControl, ScrollView, Text, View } from 'react-native';
+import Animated from 'react-native-reanimated';
 import { ScreenHeader } from '../nav/ScreenHeader';
 import { useTabBarInset } from '../nav/tabBarInset';
 import { EmptyState } from '../ui/EmptyState';
@@ -10,6 +11,7 @@ import { ProgressSkeleton } from '../progress/ProgressSkeleton';
 import { ThisWeekCard } from '../progress/ThisWeekCard';
 import { WeeksChart } from '../progress/WeeksChart';
 import { useProgressScreen } from '../progress/useProgressScreen';
+import { useStaggerIn } from '../../hooks/useStaggerIn';
 import { useTheme } from '../../hooks/useTheme';
 import { SCREEN_PADDING_HORIZONTAL } from '../../constants/tokens';
 import { formatWeekRange } from '../../utils/date';
@@ -24,6 +26,7 @@ export default function ProgressView({ active, onPlanWeek }: { active: boolean; 
     const tabBarInset = useTabBarInset();
     const { ink, gray, isDarkMode } = useTheme();
     const s = useProgressScreen(active);
+    const enter = useStaggerIn(!s.loading);
     const thisWeek = s.weeks[s.weeks.length - 1];
     const noData = !s.loading && s.weekDays.length === 0;
     const blank = !s.loading && s.weekDays.length > 0 && isBlank(s.weekDays);
@@ -60,10 +63,20 @@ export default function ProgressView({ active, onPlanWeek }: { active: boolean; 
                     </View>
                 ) : (
                     <>
-                        {thisWeek ? <ThisWeekCard week={thisWeek} streak={s.streak} /> : null}
-                        <WeeksChart weeks={s.weeks} thisMonday={s.thisMonday} />
-                        <MonthCalendar month={s.month} onMonthChange={s.setMonth} days={s.monthDays} today={s.today} />
-                        <BodyCard today={s.today} thisMonday={s.thisMonday} />
+                        {thisWeek ? (
+                            <Animated.View entering={enter(0)}>
+                                <ThisWeekCard week={thisWeek} streak={s.streak} />
+                            </Animated.View>
+                        ) : null}
+                        <Animated.View entering={enter(1)}>
+                            <WeeksChart weeks={s.weeks} thisMonday={s.thisMonday} />
+                        </Animated.View>
+                        <Animated.View entering={enter(2)}>
+                            <MonthCalendar month={s.month} onMonthChange={s.setMonth} days={s.monthDays} today={s.today} />
+                        </Animated.View>
+                        <Animated.View entering={enter(3)}>
+                            <BodyCard today={s.today} thisMonday={s.thisMonday} />
+                        </Animated.View>
                     </>
                 )}
             </ScrollView>

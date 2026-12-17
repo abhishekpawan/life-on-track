@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { FlatList, Text, View } from 'react-native';
+import Animated from 'react-native-reanimated';
 import { Plus } from '../ui/icons';
 import { ScreenHeader } from '../nav/ScreenHeader';
 import { useTabBarInset } from '../nav/tabBarInset';
@@ -16,6 +17,7 @@ import { LIST_ROW_HEIGHT } from '../library/libraryList';
 import { MealEditor } from '../library/MealEditor';
 import { useLibraryList } from '../library/useLibraryList';
 import { WorkoutEditor } from '../library/WorkoutEditor';
+import { useStaggerIn } from '../../hooks/useStaggerIn';
 import { useTheme } from '../../hooks/useTheme';
 import { ROUND_BUTTON_PRESSED_SCALE, SCREEN_PADDING_HORIZONTAL } from '../../constants/tokens';
 
@@ -28,6 +30,7 @@ export default function LibraryView() {
     const [editing, setEditing] = useState<Editing | null>(null);
 
     const { rows, total, loading, setFavourite } = useLibraryList(chip, query);
+    const enter = useStaggerIn(!loading);
     const copy = COPY[chip];
     const text = query.trim();
 
@@ -94,8 +97,10 @@ export default function LibraryView() {
                     showsVerticalScrollIndicator={false}
                     getItemLayout={(_, index) => ({ length: LIST_ROW_HEIGHT, offset: LIST_ROW_HEIGHT * index, index })}
                     contentContainerStyle={{ paddingHorizontal: SCREEN_PADDING_HORIZONTAL, paddingTop: 4, paddingBottom: tabBarInset + 16 }}
-                    renderItem={({ item }) => (
-                        <LibraryRow row={item} onOpen={(id) => setEditing({ chip, id })} onToggleFavourite={setFavourite} />
+                    renderItem={({ item, index }) => (
+                        <Animated.View entering={enter(index)}>
+                            <LibraryRow row={item} onOpen={(id) => setEditing({ chip, id })} onToggleFavourite={setFavourite} />
+                        </Animated.View>
                     )}
                     ListFooterComponent={
                         <Text className="text-center text-xs text-gray-500 dark:text-gray-400 mt-2">

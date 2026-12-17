@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { RefreshControl, ScrollView, Text, View } from 'react-native';
 import { useQueryClient } from '@tanstack/react-query';
+import Animated from 'react-native-reanimated';
 import { ScreenHeader } from '../nav/ScreenHeader';
 import { ProfileButton } from '../nav/ProfileButton';
 import { useTabBarInset } from '../nav/tabBarInset';
@@ -24,6 +25,8 @@ import { useWorkoutFlow } from '../today/useWorkoutFlow';
 import { useCheckHint } from '../today/useCheckHint';
 import { useTodayFlow } from '../today/useTodayFlow';
 import { useCheckActions, usePlanActions } from '../../hooks/data';
+import { useStaggerIn } from '../../hooks/useStaggerIn';
+import { layoutChange } from '../../utils/motion';
 import { useToday } from '../../hooks/useToday';
 import { useTheme } from '../../hooks/useTheme';
 import { SCREEN_PADDING_HORIZONTAL } from '../../constants/tokens';
@@ -52,6 +55,9 @@ export default function TodayView({ onProfilePress }: { onProfilePress: () => vo
     // The one-time check hint sits under the first meal that can be ticked, else under the first workout that can.
     const hintEntryId = checkHint.show && hintAt < 0 ? (wk.entries.find((e) => e.workout_id && !wk.sessionOf(e.id))?.id ?? null) : null;
     const loading = data.loading || wk.loading;
+    const enter = useStaggerIn(!loading);
+    // Index of the first card after the slot cards (DayBalance is 0, the slots follow).
+    const after = data.slots.length + 1;
 
     const refresh = async () => {
         setRefreshing(true);
@@ -115,16 +121,18 @@ export default function TodayView({ onProfilePress }: { onProfilePress: () => vo
                     </>
                 ) : (
                     <>
-                        <DayBalance
-                            done={data.doneCount + wk.checkedCount}
-                            total={data.slots.length + wk.entries.length}
-                            nothingYet={data.nothingYet && wk.entries.length === 0}
-                            nextSlot={nextSlot}
-                            hasWorkout={wk.entries.length > 0}
-                            workoutNext={wk.checkedCount < wk.entries.length}
-                        />
+                        <Animated.View entering={enter(0)} layout={layoutChange}>
+                            <DayBalance
+                                done={data.doneCount + wk.checkedCount}
+                                total={data.slots.length + wk.entries.length}
+                                nothingYet={data.nothingYet && wk.entries.length === 0}
+                                nextSlot={nextSlot}
+                                hasWorkout={wk.entries.length > 0}
+                                workoutNext={wk.checkedCount < wk.entries.length}
+                            />
+                        </Animated.View>
                         {data.slots.map((s, index) => (
-                            <React.Fragment key={s.slot}>
+                            <Animated.View key={s.slot} entering={enter(index + 1)} layout={layoutChange}>
                                 <SlotCard
                                     data={s}
                                     foods={data.foods}
@@ -140,19 +148,27 @@ export default function TodayView({ onProfilePress }: { onProfilePress: () => vo
                                         Tap the circle when you've eaten. Long press for swapped or skipped.
                                     </Text>
                                 ) : null}
-                            </React.Fragment>
+                            </Animated.View>
                         ))}
-                        <NutritionLine eaten={data.nutrition} planned={data.planned} target={data.settings?.kcal_target ?? null} />
-                        <SpringPressable
-                            delayMs={0}
-                            onPress={() => data.settings && flow.openSlotChoice(currentSlot(data.settings, new Date()))}
-                            className="flex-row items-center justify-center self-center rounded-full border border-gray-300 dark:border-gray-700 px-5 py-3 mt-3"
-                        >
-                            <Plus size={18} color={ink} />
-                            <Text className="text-base font-semibold text-gray-900 dark:text-white ml-2">Add something I ate</Text>
-                        </SpringPressable>
-                        <WorkoutSection wk={wk} flow={workoutFlow} foods={data.foods} meals={data.meals} hintEntryId={hintEntryId} />
-                        <BodyToday today={today} onLogWeight={() => setWeightOpen(true)} onLogSteps={() => setStepsOpen(true)} />
+                        <Animated.View entering={enter(after)} layout={layoutChange}>
+                            <NutritionLine eaten={data.nutrition} planned={data.planned} target={data.settings?.kcal_target ?? null} />
+                        </Animated.View>
+                        <Animated.View entering={enter(after + 1)} layout={layoutChange}>
+                            <SpringPressable
+                                delayMs={0}
+                                onPress={() => data.settings && flow.openSlotChoice(currentSlot(data.settings, new Date()))}
+                                className="flex-row items-center justify-center self-center rounded-full border border-gray-300 dark:border-gray-700 px-5 py-3 mt-3"
+                            >
+                                <Plus size={18} color={ink} />
+                                <Text className="text-base font-semibold text-gray-900 dark:text-white ml-2">Add something I ate</Text>
+                            </SpringPressable>
+                        </Animated.View>
+                        <Animated.View entering={enter(after + 2)} layout={layoutChange}>
+                            <WorkoutSection wk={wk} flow={workoutFlow} foods={data.foods} meals={data.meals} hintEntryId={hintEntryId} />
+                        </Animated.View>
+                        <Animated.View entering={enter(after + 3)} layout={layoutChange}>
+                            <BodyToday today={today} onLogWeight={() => setWeightOpen(true)} onLogSteps={() => setStepsOpen(true)} />
+                        </Animated.View>
                     </>
                 )}
             </ScrollView>

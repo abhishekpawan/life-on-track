@@ -1,5 +1,6 @@
 import React, { useRef, useState } from 'react';
 import { ScrollView, Text, View } from 'react-native';
+import Animated, { LayoutAnimationConfig } from 'react-native-reanimated';
 import { FoodPicker } from '../picker/FoodPicker';
 import { WorkoutPicker } from '../picker/WorkoutPicker';
 import { DayCard } from '../week/DayCard';
@@ -12,10 +13,12 @@ import { WeekHeader } from '../week/WeekHeader';
 import { WeekMenuSheet } from '../week/WeekMenuSheet';
 import { useTabBarInset } from '../nav/tabBarInset';
 import { useFoodItems, useMeals, usePlanActions, useSettings, useWeekPlan, useWeekSessions, useWorkouts } from '../../hooks/data';
+import { useStaggerIn } from '../../hooks/useStaggerIn';
 import { useToday } from '../../hooks/useToday';
 import { SCREEN_PADDING_HORIZONTAL } from '../../constants/tokens';
 import { addDays, formatDayShort, isPast, mondayOf, weekDays } from '../../utils/date';
 import { entryTitle } from '../../utils/entries';
+import { layoutChange } from '../../utils/motion';
 import { SLOT_LABEL, type Day, type FoodChoice, type FoodSlot, type PlanEntry, type WorkoutPlanChoice } from '../../types/domain';
 
 /** Week: the planner. A card per day with a row per enabled slot and a Workout row; add with +, tap a chip to change it, ⋯ menus to copy and clear. */
@@ -61,6 +64,8 @@ export default function WeekView() {
 
     const slots = settings.enabledSlots;
     const loading = settings.isLoading || plan.isLoading || workouts.isLoading || sessions.isLoading;
+    const enter = useStaggerIn(!loading);
+    const showHint = !loading && plan.entries.length === 0;
     const pickTarget = picker.target;
     const entry = entrySheet.target;
 
@@ -79,30 +84,36 @@ export default function WeekView() {
                 contentContainerStyle={{ paddingHorizontal: SCREEN_PADDING_HORIZONTAL, paddingTop: 4, paddingBottom: tabBarInset + 16, gap: 12 }}
                 showsVerticalScrollIndicator={false}
             >
-                {!loading && plan.entries.length === 0 ? (
-                    <Text className="text-sm text-gray-500 dark:text-gray-400 text-center px-6 pb-1">Tap + to plan a meal or a workout, or copy last week.</Text>
+                {showHint ? (
+                    <Animated.View entering={enter(0)} layout={layoutChange}>
+                        <Text className="text-sm text-gray-500 dark:text-gray-400 text-center px-6 pb-1">Tap + to plan a meal or a workout, or copy last week.</Text>
+                    </Animated.View>
                 ) : null}
-                {weekDays(monday).map((day) =>
+                {weekDays(monday).map((day, index) =>
                     loading ? (
                         <DayCardSkeleton key={day} rows={slots.length + 1} />
                     ) : (
-                        <DayCard
-                            key={day}
-                            day={day}
-                            isToday={day === today}
-                            isPast={isPast(day, today)}
-                            slots={slots}
-                            entries={plan.entries.filter((e) => e.day === day)}
-                            foods={foods.byId}
-                            meals={meals.byId}
-                            workouts={workouts.byId}
-                            sessionOf={sessions.sessionOf}
-                            onAdd={(d, slot) => picker.show({ day: d, slot })}
-                            onAddWorkout={workoutPicker.show}
-                            onEntry={entrySheet.show}
-                            onMenu={dayMenu.show}
-                            kcalTarget={settings.settings?.kcal_target ?? null}
-                        />
+                        // skipExiting: changing week removes the old cards at once, with their chips, instead of fading them out.
+                        <LayoutAnimationConfig key={day} skipExiting>
+                            <Animated.View entering={enter(index + (showHint ? 1 : 0))} layout={layoutChange}>
+                                <DayCard
+                                    day={day}
+                                    isToday={day === today}
+                                    isPast={isPast(day, today)}
+                                    slots={slots}
+                                    entries={plan.entries.filter((e) => e.day === day)}
+                                    foods={foods.byId}
+                                    meals={meals.byId}
+                                    workouts={workouts.byId}
+                                    sessionOf={sessions.sessionOf}
+                                    onAdd={(d, slot) => picker.show({ day: d, slot })}
+                                    onAddWorkout={workoutPicker.show}
+                                    onEntry={entrySheet.show}
+                                    onMenu={dayMenu.show}
+                                    kcalTarget={settings.settings?.kcal_target ?? null}
+                                />
+                            </Animated.View>
+                        </LayoutAnimationConfig>
                     )
                 )}
             </ScrollView>

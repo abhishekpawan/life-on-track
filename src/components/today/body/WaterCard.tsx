@@ -1,8 +1,10 @@
 import React from 'react';
 import { Text, View } from 'react-native';
 import { Droplet, Minus, Plus } from '../../ui/icons';
+import { ProgressBar } from '../../ui/ProgressBar';
 import { SpringPressable } from '../../ui/SpringPressable';
 import { useWaterCount } from './useWaterCount';
+import { useCountUp } from '../../../hooks/useCountUp';
 import { useTheme } from '../../../hooks/useTheme';
 import { CARD_SHADOW } from '../../../constants/tokens';
 import type { Day } from '../../../types/domain';
@@ -25,10 +27,14 @@ function RoundButton({ Icon, label, disabled, onPress }: { Icon: typeof Plus; la
     );
 }
 
-/** Today's water: "5 of 8 glasses · 1.25 L", a thin bar (green once the goal is met) and round - and + buttons. */
+/**
+ * Today's water: "5 of 8 glasses · 1.25 L", a thin bar (green once the goal is met, with one pulse when it is reached) and
+ * round - and + buttons. The glass count eases to a new value.
+ */
 export function WaterCard({ today }: { today: Day }) {
     const { ink, success, gray, isDarkMode } = useTheme();
-    const { count, goal, glassMl, add, canRemove, canAdd } = useWaterCount(today);
+    const { count, goal, glassMl, add, canRemove, canAdd, isLoading } = useWaterCount(today);
+    const shown = useCountUp(count);
     const met = count >= goal;
     const fill = Math.min(1, count / goal);
 
@@ -44,20 +50,20 @@ export function WaterCard({ today }: { today: Day }) {
                         <Text className="text-lg font-bold text-gray-900 dark:text-white ml-1.5">Water</Text>
                     </View>
                     <Text className="text-sm text-gray-500 dark:text-gray-400">
-                        {count} of {goal} glasses · {formatLitres(count, glassMl)}
+                        {shown} of {goal} glasses · {formatLitres(count, glassMl)}
                     </Text>
                 </View>
                 <RoundButton Icon={Minus} label="Remove a glass" disabled={!canRemove} onPress={() => add(-1)} />
                 <View className="w-2" />
                 <RoundButton Icon={Plus} label="Add a glass" disabled={!canAdd} onPress={() => add(1)} />
             </View>
-            <View
-                className="h-1.5 rounded-full bg-gray-200 dark:bg-gray-800 overflow-hidden mt-3 mr-2"
-                accessibilityRole="progressbar"
+            <ProgressBar
+                fill={fill}
+                color={met ? success : ink}
+                goalMet={isLoading ? undefined : met}
+                className="mt-3 mr-2"
                 accessibilityValue={{ min: 0, max: goal, now: Math.min(count, goal) }}
-            >
-                <View className="h-full rounded-full" style={{ width: `${fill * 100}%`, backgroundColor: met ? success : ink }} />
-            </View>
+            />
         </View>
     );
 }
